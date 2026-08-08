@@ -11,6 +11,7 @@ All-in-one solution for pseudouridylation data analyses.
 =======================================================================================================================================================================================
 
 .. image:: ./images/psiFinder.png
+   :align: center
 
 Pseudouridine (Ψ) is a post-transcriptional RNA modification that functions in both structural non-coding RNAs and protein-coding RNAs. Recent progress in messenger RNA pseudouridylation discovered a considerable amount of mRNA Ψs but their mechanisms of biosynthesis and functions still remain elusive. Here, we developed a Ψ quantitative software, named psiFinder, to identify non-coding RNA Ψs and mRNA Ψs based on the chemical arrest of reverse transcription.
 
@@ -28,12 +29,11 @@ Contents:
    content/Ψ-sites Distribution
    content/Ψ-sites Codon Preference
    content/Ψ-sites snoRNA Target Prediction
+   content/Ψ-sites PUS Target Prediction
    content/Ψ-sites miRNA Target Prediction
    content/Ψ-sites and snoRNA Interaction
    content/Ψ-sites Motif Searching
-   content/Ψ-sites SNPs and SNVs Searching
    content/Ψ-sites Differential Modification
    content/Ψ-sites Functional Enrichment
    content/snakemake pipline
-   content/Accessory Tools
    content/About psiFinder

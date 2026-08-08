@@ -31,6 +31,10 @@ html_theme = 'bizstyle' #nice
 
 html_theme_options = {'body_max_width': '90%'}
 
+html_static_path = ['_static']
+
+html_css_files = ['custom.css']
+
 html_sidebars = {
     '**': [
         'globaltoc.html',
@@ -44,3 +48,7 @@ source_suffix = {
     '.md': 'markdown',
 }
 
+# Make the ":red:" text role available in every document.
+rst_prolog = """
+.. role:: red
+"""
