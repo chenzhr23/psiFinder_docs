@@ -29,6 +29,10 @@ or on Windows through WSL2.
 The compiled helper programs are shipped inside the package under
 ``inst/program/``, so no separate download of the C tools is required.
 
+The package also ships a small demo dataset (RT stop information from an ePSI-seq
+total RNA sample), which is loaded by ``RpsiFinder_example()`` and needs no
+download at all.
+
 Installation
 --------------
 
