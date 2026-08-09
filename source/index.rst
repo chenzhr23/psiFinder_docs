@@ -36,4 +36,5 @@ Contents:
    content/Ψ-sites Differential Modification
    content/Ψ-sites Functional Enrichment
    content/snakemake pipline
+   content/RpsiFinder R package
    content/About psiFinder

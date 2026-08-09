@@ -50,6 +50,10 @@ Check the host first:
     cat /etc/os-release | head -3
     df -h ~               # confirm free space
 
+.. tip:: If you prefer to script the analysis in R instead of using the desktop
+   interface, the same toolkit is available as an R package. See
+   :doc:`RpsiFinder R package`.
+
 psiFinder download
 --------------------
 psiFinder is free and open to all users.
