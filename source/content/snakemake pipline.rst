@@ -40,4 +40,16 @@ Filter threshold
 ***********************
 If User-defined ``Mode options`` is checked, then ``Filter thresholds`` is enable to customize the threshold of the six key metrics.
 
-.. note:: All user input will be recorded in a plain text file with suffix ``_quickstart_config.txt`` in psiFinder/config and help users to easily reload the previous config (by simply clicking ``CONFIG`` button).
+.. note:: All user input is recorded as a YAML file. Running the panel writes two
+   copies: ``config/<input>_versus_<treat>_quickstart_config.yml`` as a record, and
+   ``quickstart_config.yml`` in the installation root, which is the file the
+   Snakefile actually reads. The record copy lets users reload a previous
+   configuration by simply clicking the ``CONFIG`` button.
+
+Results appear under ``snakemake/output/``, in subdirectories named after the
+analysis type and the ``<input>_versus_<treat>`` comparison.
+
+.. tip:: The same workflow can be driven entirely from a terminal, which is the
+   only option on a server without a display. See
+   :doc:`Installation` for the ``quickstart_config.yml`` key order,
+   ``cp_unzip.sh`` read preparation and the ``psiFinder.sh`` invocation.
