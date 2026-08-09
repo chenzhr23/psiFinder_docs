@@ -29,15 +29,6 @@ or on Windows through WSL2.
 The compiled helper programs are shipped inside the package under
 ``inst/program/``, so no separate download of the C tools is required.
 
-Test data
-------------
-
-Test data can be downloaded from `mega.nz <https://mega.nz/fm/public-links/YGVghDRA>`_.
-
-The package also ships a small demo dataset (RT stop information from an ePSI-seq
-total RNA sample), which is loaded by ``RpsiFinder_example()`` and needs no
-download at all.
-
 Installation
 --------------
 
