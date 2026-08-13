@@ -156,15 +156,52 @@ Options:
     bash script/shell/download_reference_data.sh -f                  # force a fresh download
     bash script/shell/download_reference_data.sh -h                  # help
 
-If your site keeps a local mirror, set an environment variable instead of
-editing the script:
+The file list lives in ``script/data/reference_data_manifest.tsv``, and the default
+URLs are the real public upstream sources from UCSC and EBI. No psiFinder project
+mirror is contacted during installation.
+
+Optional: the demonstration dataset
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A published test dataset (paired-end CMC and BEU FASTQ libraries, SH-SY5Y total
+RNA, about 12 GB) accompanies the psiFinder paper on figshare. It is optional:
+use it to try the full workflow before committing your own data. Inside the
+interface it is available as ``File > Download test data``; from the command line:
 
 .. code:: bash
 
-    export PSIFINDER_DATA_BASEURL="https://mirror.example.org/psiFinder"
-    bash script/shell/download_reference_data.sh
+    bash script/shell/download_test_data.sh                  # to the psiFinder parent directory
+    bash script/shell/download_test_data.sh -d /data/psi     # somewhere with more space
+    bash script/shell/download_test_data.sh -h               # all options
 
-The file list lives in ``script/data/reference_data_manifest.tsv``.
+The files land in a ``psiFinder_test_data/`` directory. About 25 GB of free space
+is needed while the zip archive is unpacked; an interrupted transfer resumes on
+the next run. The default public download link is:
+
+.. code:: text
+
+    https://figshare.com/ndownloader/files/67470033
+
+The script follows the figshare ndownloader-link method: it sends a real GET
+request to that public link and follows the redirect to the storage backend. A
+mirror can be set with ``PSIFINDER_TEST_DATA_URL``; it must point to a direct
+public URL that downloads the same zip file.
+
+Because the archive is large, figshare stages it on its own side before serving
+it. The first request is answered with ``HTTP 202 Accepted`` and no content, which
+means "accepted, not ready yet". The script recognises this, waits, and retries
+for up to ten minutes, reporting each attempt so the wait is visible. If it is
+still not ready by then, nothing is wrong with your machine: run the download
+again later.
+
+Two failures are reported distinctly. ``HTTP 403`` means either that this network
+cannot reach figshare or that the record is not public; opening the record in a
+private browser window tells the two apart, since a download that succeeds there
+points at a restriction on the network rather than on the record. ``HTTP 404``
+means the file id is no longer valid. In both cases nothing partial is left
+behind. The script does not use ``HEAD``, ``wget --spider``, or temporary S3 URLs.
+On a machine whose network blocks figshare, set ``PSIFINDER_TEST_DATA_URL`` to
+another public direct zip URL and run the script again.
 
 Ways to start psiFinder
 -------------------------
@@ -310,10 +347,138 @@ Global configuration
 ---------------------------
 Before uploading data, you should first configure the operating environment of
 the software. Once the interface is up, click **CHECK** first. It runs
-``script/shell/0_configuration.sh``, which checks the required dependencies and
-installs them through conda: conda, perl, R and its packages, snakemake, seqtk,
-cutadapt, STAR, samtools, bedtools, homer, miranda, minion and others. The first
-run takes a while, so let it finish.
+``script/shell/0_configuration.sh``, which brings the analysis dependencies into
+the conda base environment: perl, R and its packages, snakemake, seqtk, flash,
+fastx_toolkit, cutadapt, STAR, samtools, bedtools, homer, miranda, minion and
+others.
+
+CHECK works in two phases. It first determines what is missing without touching
+the network: one command lookup per tool, one ``perl -M`` per Perl module, one
+import per Python module, and a single R session that lists every installed R
+package at once. Everything that is missing is then installed in one conda
+transaction. On a host where the toolchain is already present, CHECK installs
+nothing and finishes in seconds.
+
+If the combined transaction does not solve, it is split into four groups (tools
+and Python packages, R and CRAN packages, Bioconductor packages, Perl modules)
+and only the packages of a failing group are retried individually, so a single
+unsatisfiable recipe cannot hold back the aligners. A failure that applies to
+every package, such as an unreachable repository or a channel that requires an
+interactive Terms of Service acceptance, is recognised and stops the remaining
+attempts instead of repeating a slow failure fifty times. Whatever could not be
+installed is listed at the end together with a ``conda install`` command you can
+copy.
+
+Only conda-forge and bioconda are used. The Anaconda-hosted channels
+(``defaults``, ``anaconda``, ``r``) require an interactive Terms of Service
+acceptance and would abort the solver with ``CondaToSNonInteractiveError``.
+
+The configuration window keeps the CHECK process in a separate process group and
+streams stdout and stderr into the log panel. Long conda operations print a
+progress line every 15 seconds, so the log never looks frozen. Press **Cancel**
+only if you want to stop configuration: psiFinder asks for confirmation,
+terminates the whole process tree, and then rolls back package-manager changes
+where the recorded snapshot allows it.
+
+A system Perl is accepted as is; conda Perl is only installed when no Perl
+executable exists at all. R, in contrast, is expected to come from conda,
+because the pipeline relies on the conda build of R and its packages.
+
+The dependency set is large, around fifty packages including R, CRAN and
+Bioconductor. What resolves that set decides whether CHECK finishes in minutes or
+appears to stall for an hour, so CHECK picks an install engine before installing
+anything:
+
+1. ``mamba``, if the host already has it. Nothing has to be downloaded, and it uses
+   the same prefix and the same channels as conda.
+2. conda with the libmamba solver, when the conda build understands ``--solver``.
+   libmamba is looked for inside the conda base environment rather than through
+   the ``python`` found on ``PATH``, because that is usually a different
+   interpreter and would report libmamba as missing even when it is installed.
+   When it is absent, ``conda-libmamba-solver`` is installed first; that is a
+   small, quick transaction and it pays for itself on the large one that follows.
+   Set ``PSIFINDER_SKIP_LIBMAMBA_INSTALL=1`` to skip this step.
+3. micromamba. A conda older than 23.10 has no ``--solver`` option at all, so the
+   solver cannot be switched there and its classic solver does not converge even
+   on a single ``r-base`` request. micromamba is a single static binary, so
+   getting it is a plain download with no dependency resolution involved. It is
+   cached in ``script/vendor/`` and installs into the same prefix from the same
+   two channels. Set ``PSIFINDER_SKIP_MICROMAMBA=1`` to forbid this.
+4. conda with the classic solver, as the last resort. The log says so plainly and
+   prints the two commands that make the host fast again.
+
+The install strategy then follows the engine. mamba, micromamba and conda with
+libmamba each take the whole set in one transaction: one metadata download and one
+solve. The classic solver cannot resolve a set that size in any reasonable time,
+so it goes straight to smaller groups instead of spending the time budget on an
+attempt that is not expected to finish. ``r-base`` is always installed first,
+because it fixes the R ABI that every ``r-*`` and ``bioconductor-*`` package links
+against, followed by tools and Python packages, CRAN packages, Bioconductor
+packages and Perl modules. Only the packages of a group that failed are retried
+one at a time, so a single unavailable package cannot hide the ones that would
+have installed.
+
+Whichever engine runs, the packages, versions and channels are the same, so
+analysis results do not depend on this choice.
+
+conda itself is installed by ``script/shell/conda_setup.sh``, which always
+downloads the current installer; no installer copy is shipped inside the archive,
+which keeps it smaller and means the conda you get is never older than the day you
+run CHECK. Miniforge is preferred because it defaults to conda-forge only.
+Miniconda is the fallback. If the existing conda is older than 23.10, it is
+updated in place with ``-b -u``, which keeps already created environments and their
+packages intact while bringing the conda front end up to date. This step needs
+outbound HTTPS.
+
+The behaviour can be tuned with environment variables exported before starting
+psiFinder:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 38 62
+
+   * - Variable
+     - Effect
+   * - ``PSIFINDER_INSTALL_ENGINE``
+     - force the engine, ``mamba``, ``micromamba`` or ``conda``; the default is the order described above
+   * - ``PSIFINDER_CONDA_SOLVER``
+     - force a conda solver, ``libmamba`` or ``classic``; this also stops the engine search
+   * - ``PSIFINDER_SKIP_LIBMAMBA_INSTALL``
+     - set to ``1`` to never install ``conda-libmamba-solver``
+   * - ``PSIFINDER_SKIP_MICROMAMBA``
+     - set to ``1`` to never download micromamba
+   * - ``PSIFINDER_MICROMAMBA_URL``
+     - alternative location for the micromamba archive
+   * - ``PSIFINDER_CONDA_HOME``
+     - where conda is installed, default ``~/miniconda3``
+   * - ``PSIFINDER_MINIFORGE_URL``
+     - alternative location for the Miniforge installer, for a mirror
+   * - ``PSIFINDER_MINICONDA_URL``
+     - alternative location for the Miniconda installer
+   * - ``PSIFINDER_FORCE_CONDA_REINSTALL``
+     - set to ``1`` to reinstall conda even when the present one is recent enough
+   * - ``PSIFINDER_CONDA_TIMEOUT``
+     - seconds allowed for one conda transaction, default 1800
+   * - ``PSIFINDER_CONDA_HEARTBEAT_INTERVAL``
+     - seconds between progress lines, default 15
+   * - ``PSIFINDER_CONDA_BASEURL``
+     - mirror root holding ``conda-forge`` and ``bioconda``
+   * - ``PSIFINDER_CONDA_FORGE_URL``
+     - full URL of the conda-forge channel
+   * - ``PSIFINDER_BIOCONDA_URL``
+     - full URL of the bioconda channel
+   * - ``PSIFINDER_MAX_CONSECUTIVE_FAILURES``
+     - stop the one-at-a-time retries after this many failures in a row, default 5
+
+With a mirror:
+
+.. code:: bash
+
+    export PSIFINDER_CONDA_BASEURL="https://your-mirror.example.org/anaconda/cloud"
+
+Behind a site proxy, export ``HTTPS_PROXY`` and ``HTTP_PROXY`` before opening
+psiFinder. Clicking CHECK again after fixing the cause is safe: packages that
+are already installed are not reinstalled.
 
 After that, choose input files in the individual panels, fill in the parameters
 and run. The interface writes parameters to ``config/`` and logs to ``log/``.
@@ -629,6 +794,43 @@ whole directory instead, or install with ``install.sh``. Confirm the layout:
 
     cd ~/.local/opt/psiFinder
     ls -d psiFinder-bin script config snakemake
+
+CHECK seems to stall on one package
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A line such as ``Collecting package metadata (current_repodata.json)`` that does
+not move for many minutes means the classic conda solver is at work. Look for the
+engine line near the top of the log:
+
+.. code:: text
+
+    [psiFinder] Install engine: mamba (already installed, ...)
+    [psiFinder] Install engine: micromamba (...)
+    [psiFinder] Solver: libmamba
+    [psiFinder] Install engine: conda with the classic solver, which is the slow path.
+
+The first three are the fast paths and need nothing from you. Only the last one
+stalls. It is reached when the host has no mamba, conda is too old for
+``--solver``, and micromamba could not be downloaded. Either of these fixes it:
+
+.. code:: bash
+
+    conda update -n base -c conda-forge conda      # gains the libmamba solver
+    conda install -n base -c conda-forge mamba     # or install mamba directly
+
+A conda older than 23.10 has no ``--solver`` option at all, so on such a host
+switching the solver is impossible and even a single ``r-base`` request may never
+converge. That is why CHECK falls back to micromamba there. If the fallback was
+blocked by a missing network, allow the download or set a mirror:
+
+.. code:: bash
+
+    export PSIFINDER_MICROMAMBA_URL="https://your-mirror.example.org/micromamba.tar.bz2"
+
+Nothing is lost by clicking CHECK again. Packages that are already installed are
+not reinstalled, and a transaction that runs past ``PSIFINDER_CONDA_TIMEOUT``
+(default 1800 seconds) is stopped and retried in smaller groups rather than left
+running.
 
 Uninstall
 -----------
