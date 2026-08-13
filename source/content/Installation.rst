@@ -168,6 +168,9 @@ RNA, about 12 GB) accompanies the psiFinder paper on figshare. It is optional:
 use it to try the full workflow before committing your own data. Inside the
 interface it is available as ``File > Download test data``; from the command line:
 
+.. image:: /images/Download.png
+   :align: center
+
 .. code:: bash
 
     bash script/shell/download_test_data.sh                  # to the psiFinder parent directory
@@ -351,6 +354,9 @@ the software. Once the interface is up, click **CHECK** first. It runs
 the conda base environment: perl, R and its packages, snakemake, seqtk, flash,
 fastx_toolkit, cutadapt, STAR, samtools, bedtools, homer, miranda, minion and
 others.
+
+.. image:: /images/Configuration.png
+   :align: center
 
 CHECK works in two phases. It first determines what is missing without touching
 the network: one command lookup per tool, one ``perl -M`` per Perl module, one
