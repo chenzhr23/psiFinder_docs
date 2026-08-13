@@ -506,7 +506,11 @@ The full workflow is driven by ``snakemake/psiFinder.sh``, which needs a
 
 - ``-i`` and ``-t`` take a **sample prefix** such as ``A1`` or ``A2``, not a file path.
 - The raw reads must first be placed under ``snakemake/reads/``; ``cp_unzip.sh``
-  handles the decompression and renaming.
+  handles the decompression and renaming for single-end data, ``cp_unzip_pe.sh``
+  for paired-end data.
+- ``-l`` selects the library layout, ``single`` (the default) or ``paired``. If the
+  flag is omitted, the value of the ``library_layout`` key in the configuration is
+  used, so a command-line run reproduces what the interface recorded.
 
 The configuration file is not shipped with the release. When you fill in the
 Quick start panel and run it, the interface writes two copies:
@@ -520,6 +524,7 @@ order, because ``psiFinder.sh`` reads the values by position:
     group: "Mammal"
     genome: "Homo_sapiens"
     assembly: "hg38"
+    library_layout: "single"
     se_input: "/data/A1.fastq.gz"
     se_treat: "/data/A2.fastq.gz"
     se_input_prefix: "A1"
@@ -550,6 +555,20 @@ order, because ``psiFinder.sh`` reads the values by position:
     treatstoprate_thres: "0"
     stoprate_FC_thres: "0"
 
+For a paired-end run set ``library_layout: "paired"`` and append the keys the
+paired-end rules read. They are optional, so an older configuration still works:
+
+.. code:: yaml
+
+    pe_ad5_input_read2: ""
+    pe_ad3_input_read2: ""
+    pe_ad5_treat_read2: ""
+    pe_ad3_treat_read2: ""
+    flash_min_overlap: "10"
+    flash_max_overlap: "135"
+    flash_mismatch: "0.25"
+    collapse_reads: "true"
+
 Place it in the installation root, then prepare the reads and start the run:
 
 .. code:: bash
@@ -562,7 +581,24 @@ Place it in the installation root, then prepare the reads and start the run:
                               log/A1_versus_A2.log
 
     # run the workflow; -i and -t take prefixes
-    bash snakemake/psiFinder.sh -i A1 -t A2 -c quickstart_config.yml
+    bash snakemake/psiFinder.sh -i A1 -t A2 -c quickstart_config.yml -l single
+
+Paired-end data goes through ``cp_unzip_pe.sh``, which takes seven arguments: the
+two input mates and the input prefix, the two treated mates and the treated prefix,
+and a log file. It stages the mates into ``snakemake/reads/input_pe/`` and
+``snakemake/reads/treat_pe/``, removes any stale single-end file of the same prefix,
+then starts ``psiFinder.sh`` with ``-l paired``:
+
+.. code:: bash
+
+    bash snakemake/cp_unzip_pe.sh /data/A1_R1.fastq.gz /data/A1_R2.fastq.gz A1 \
+                                  /data/A2_R1.fastq.gz /data/A2_R2.fastq.gz A2 \
+                                  log/A1_versus_A2.log
+
+In paired-end mode the mates are trimmed, merged with FLASH and collapsed into
+``snakemake/reads/{input,treat}/<prefix>.fastq`` first; from there the workflow is
+identical to a single-end run, and adapter removal is disabled so the barcodes are
+not cut twice.
 
 Results appear under ``snakemake/output/``, in subdirectories named after the
 analysis type and the ``A1_versus_A2`` comparison.
@@ -632,7 +668,11 @@ Minimal working sequence
                               /data/A2.fastq.gz ./snakemake/reads/treat/A2.fastq \
                               log/A1_versus_A2.log
     nohup bash snakemake/psiFinder.sh -i A1 -t A2 \
-          -c quickstart_config.yml > psiFinder.out 2>&1 &
+          -c quickstart_config.yml -l single > psiFinder.out 2>&1 &
+    # 5c. paired-end reads: one command stages the mates and starts the run
+    bash snakemake/cp_unzip_pe.sh /data/A1_R1.fastq.gz /data/A1_R2.fastq.gz A1 \
+                                  /data/A2_R1.fastq.gz /data/A2_R2.fastq.gz A2 \
+                                  log/A1_versus_A2.log
 
 Troubleshooting
 -----------------
