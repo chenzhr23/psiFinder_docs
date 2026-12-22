@@ -15,23 +15,52 @@ the interface only. Analysis also requires the tools in the Conda environment.
 psiFinder download
 ---------------------
 
-These instructions cover the Linux archive with the following fingerprint.
-Use the checksum to distinguish releases that share the same name.
+Download both files from `Figshare v5 <https://doi.org/10.6084/m9.figshare.30129355.v5>`_
+to a new directory. This archive was published on **22 December 2026**.
+
+* `psiFinder-latest-linux-x86_64.tar.gz <https://figshare.com/ndownloader/files/72903934>`_ (276,888,990 bytes)
+* `SHA256SUMS.txt <https://figshare.com/ndownloader/files/72903931>`_ (103 bytes)
+
+If a direct download returns an empty file or an HTML page, open the
+Figshare v5 record in a browser and use **Download file** beside each
+filename. On WSL2, copy both files into your Linux home directory.
+
+**Archive SHA-256**
 
 .. code-block:: text
 
-   psiFinder-latest-linux-x86_64.tar.gz
-   276888990 bytes
    bdd5f56ee58a076f92ab5092f1d64ffcf22c1ca492fd8fa6dcff54f2e03ca4fc
 
-The `psiFinder software record on Figshare <https://doi.org/10.6084/m9.figshare.30129355>`_
-lists published downloads. Its `v4 archive <https://doi.org/10.6084/m9.figshare.30129355.v4>`_
-is an earlier build with a different size. If your archive differs, follow
-the ``INSTALL.md`` included with that archive. Features such as **Retry**
-and the analysis mode selector depend on the build.
+Older builds use the same filename. Check the digest before
+:ref:`unpacking <verify-archive>`. Record the Figshare version and digest
+alongside your analysis settings.
 
-:download:`Download the complete installation and usage guide for the build above </examples/INSTALL.md>`.
-It includes additional launcher flags, mirror settings and repair commands.
+.. _release-notes:
+
+Release notes for Figshare v5
+--------------------------------
+
+Here, **v5** identifies a version of the
+`Figshare record <https://doi.org/10.6084/m9.figshare.30129355>`_.
+It includes a separate checksum file. To upgrade from the
+`v4 archive <https://doi.org/10.6084/m9.figshare.30129355.v4>`_, download both v5
+files and unpack them in an empty directory.
+
+The following features are available in the v5 archive.
+
+* :doc:`Analysis modes <Analysis modes>` — use **Recommended** for new
+  analyses or **Paper reproduction** for the earlier counting and filtering rules.
+* :doc:`SnoTar <Ψ-sites and snoRNA Interaction>` displays the duplex
+  and modified score reported by psiACAscan.
+* :doc:`MIscan <Ψ-sites miRNA Target Prediction>` reports the genomic strand
+  in column 7 and the numeric scan index in column 11. Rerun MIscan if
+  an older table has numbers in the strand column.
+* :doc:`pseUfun <Ψ-sites Functional Enrichment>` can retry missing KEGG
+  diagrams after successful enrichment. Keep the results and retry file
+  together to reuse the statistics.
+
+:download:`Download the full installation and usage guide </examples/INSTALL.md>`
+for additional launcher flags, mirror settings and repair commands.
 
 Requirements
 ---------------
@@ -64,18 +93,21 @@ directory and check the memory allocated to Linux.
        libfreetype6 libx11-xcb1 fonts-dejavu-core x11-utils xauth \
        samtools libxml-simple-perl mupdf-tools
 
+.. _verify-archive:
+
 Unpack
 ---------
 
-Keep the archive and the accompanying ``SHA256SUMS.txt`` in the same
-directory. Run the verification there. Stop if any check fails.
-Extract into a fresh location to avoid mixing releases.
+Open a terminal in the directory containing both files. The commands below
+extract the archive only if verification succeeds. Expect to see
+``psiFinder-latest-linux-x86_64.tar.gz: OK``. If the check fails, download
+both files again from the same Figshare version before continuing.
 
 .. code-block:: bash
 
-   sha256sum -c SHA256SUMS.txt
-   tar -xzf psiFinder-latest-linux-x86_64.tar.gz
-   cd psiFinder-latest
+   sha256sum -c SHA256SUMS.txt &&
+       tar -xzf psiFinder-latest-linux-x86_64.tar.gz &&
+       cd psiFinder-latest
 
 Install
 ----------
