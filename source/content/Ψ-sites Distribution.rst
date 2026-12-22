@@ -1,18 +1,66 @@
-Ψ-sites Distribution
-=====================
+.. _sites-distribution:
 
-.. contents::
-    :local:
+MetaGene distribution
+========================
 
-psiFinder ``Ψ-sites Distribution`` utilize `MetaPlotR <https://github.com/olarerin/metaPlotR>`_ to generate metagene result for Ψ-sites.
+.. raw:: html
+
+   <span id="input"></span>
+
+Open **Tools → MetaGene** to summarize where candidate sites fall along
+transcripts. Provide a stranded site BED, matching genome FASTA, GTF
+and feature annotation BED6. The GTF defines transcripts. The BED6
+provides feature annotations.
 
 .. image:: /images/MetaGene.png
    :align: center
+   :alt: MetaGene inputs and transcript selection mode
 
+Select transcripts
+---------------------
 
-Input
----------------------------------------------
+**Recommended** selects one eligible transcript for each chromosome,
+1-based site coordinate, strand and gene ID. It ranks by total spliced
+exon length including UTRs, then takes the first transcript ID in byte
+order. Two overlapping genes can each contribute a record.
 
-Users should choose to upload files (i.e. psiFinder result) to ``MetaGene`` QT widget in bed format, genome fasta file, genome annotation file, and transcript annotation file (the same file for psiAnnotator ``--anno`` input).
+**Paper reproduction** retains the first candidate per coordinate in
+annotation order and applies the original filter across the selected
+transcript IDs. This can retain additional rows. An older saved form
+without a mode opens with this setting.
 
-.. note:: All user input will be recorded in a plain text file with suffix ``_metagene_config.txt`` in psiFinder/config and help users to easily reload the previous config (by simply clicking ``CONFIG`` button).
+.. code-block:: bash
+
+   bash script/shell/metagene.sh -i "$sites" -g "$genome" -a "$gtf" \
+       -A "$annotation_bed6" -M recommended
+
+Use ``-M historical`` for the earlier rules. Quick Start forwards its
+``analysis_mode`` setting to the distribution step.
+
+Inspect the distribution
+---------------------------
+
+* ``*_metagene.txt`` contains intermediate annotations. Recommended mode
+  adds ``strand``, ``gene_id``, ``transcript_length`` and ``feature``.
+* ``*_pseudoU.dist.uniq.txt`` records the retained distances.
+* ``*_metagene_pseudoU_standard.pdf`` and
+  ``*_metagene_pseudoU_norm_length.pdf`` show the distribution views.
+
+Regenerate from BED and GTF when possible. With only a legacy distance
+table the R tools use gene name and an unspecified strand as a fallback.
+
+.. _transcript-lock:
+
+When START is disabled
+-------------------------
+
+After submission, **START** remains disabled until the job and its
+result dialog close. MetaGene and :doc:`CodonPre <Ψ-sites Codon Preference>`
+share intermediates beside the BED. Only one job can write to a given
+prefix at a time, including from a terminal or another window.
+
+If a second job reports an active writer, wait for the first to finish
+or use a different copy of the BED with its own prefix. An empty
+``.psiFinder-transcript.lock`` file may remain after completion. Its
+presence alone does not indicate an active job. Leave the file in
+place while a job is running.

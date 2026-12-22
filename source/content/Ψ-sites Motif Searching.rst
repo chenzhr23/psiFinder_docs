@@ -1,18 +1,43 @@
-Ψ-sites Motif Searching
-=========================
+.. _sites-motif-searching:
 
-.. contents::
-    :local:
+Motif searching with findMotif
+=================================
 
-psiFinder ``Ψ-sites Motif Searching`` utilize `HOMER <http://homer.ucsd.edu/homer/motif/>`_ to generate motif searching result for Ψ-sites.
+.. raw:: html
 
-.. image:: /images/Motif_Searching.png
-   :align: center
+   <span id="input"></span>
 
+Choose **Tools → findMotif** to examine sequence motifs around candidate
+sites. Prepare two matching files from the **same analysis**.
 
-Input
----------------------------------------------
+* Supply the site BED as the first input.
+* Supply ``*_add_seq_group_uniq.txt`` from :doc:`Ψ-sites Annotation`
+  as the second input. It must contain ``name``, ``gene_feature``,
+  ``gene_biotype`` and ``extendSeq``. A genome FASTA cannot replace this table.
 
-Users should choose to upload files (i.e. rtsSeeker result) to ``findMoitf`` QT widget in bed format and genome fasta file.
+Run the search
+-----------------
 
-.. note:: All user input will be recorded in a plain text file with suffix ``_findMotif_config.txt`` in psiFinder/config and help users to easily reload the previous config (by simply clicking ``CONFIG`` button).
+.. code-block:: bash
+
+   sites="/data/analysis/sites.bed"
+   table="/data/analysis/sites_add_seq_group_uniq.txt"
+   bash script/shell/findMotif.sh "$sites" "$table"
+
+Use the **Motif output** path printed in the log. The default directory
+ends in ``_findMotif_out``. If it already exists, the new job gets a
+separate directory with a unique suffix. Allow space for each job's
+temporary HOMER background.
+
+Why is a logo missing?
+-------------------------
+
+Check the exit status and log first. If HOMER failed or background data
+were invalid, resolve the reported problem before interpreting the run.
+
+In a successful analysis, a motif can be present in the tables but absent
+from the plot. To qualify for plotting, the motif must cover **position
+11** of the 21-base sequence, have a U frequency **above 0.7** at that
+position and have **more than 15** annotated sequences after deduplication.
+Review the ``*_pssm_append_info.xlsx`` tables and the skip messages.
+A run with no qualifying motifs can finish without an ``*_all_motif.pdf``.

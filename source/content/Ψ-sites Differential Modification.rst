@@ -1,38 +1,110 @@
-Ψ-sites Differential Modification
-===========================================
+.. _sites-differential-modification:
 
-.. contents::
-    :local:
+Differential modification with pseUdiff
+==========================================
 
-psiFinder ``Ψ-sites Differential Modification`` utilize `limma <https://www.bioconductor.org/packages/devel/bioc/vignettes/limma/inst/doc/usersguide.pdf>`_ to generate result for Ψ-sites differential modification based on ``stopRatioFC`` of input psiFinder result files.
+.. raw:: html
+
+   <span id="input"></span>
+
+Use **Tools → pseUdiff** to compare RT-stop signals between two groups.
+Each file represents one biological replicate. Each replicate already
+contains information from its own treated and control libraries.
+Do not place the two BAMs for a single sample into the two groups.
 
 .. image:: /images/Differential_Modification.png
    :align: center
+   :alt: Replicate groups, analysis mode, thresholds and output directory in pseUdiff
 
-Input
-------
-Users should choose to upload files (i.e. psiFinder result with ``_all.bed`` suffix) to ``pseUdiff`` QT widget in bed format, , to construct Ψ-sites differential modification comparison.
+Set up the comparison
+------------------------
 
-.. note:: **Group1**: normally the control group, input required at least two samples; **Group2**: normally the experiment group , input required at least two samples.
+#. Give each group a distinct name. Group 1 is the reference. For
+   ``Day0`` and ``Day4`` the contrast is **Day4 minus Day0**. A positive
+   log2 fold change indicates a higher fitted signal in Day4.
+#. Choose full psiFinder evidence files with the same assembly and
+   field layout. Use BED throughout or TXT throughout. Avoid commas
+   in filenames. Duplicate paths and empty files are rejected.
+#. Choose **Recommended** or **Paper reproduction**. Check the thresholds
+   after switching mode or loading a saved form.
+#. Set the output directory and start the analysis. Save the design,
+   observations and thresholds with the results.
 
-Option
-----------------------
+.. _option:
+.. _up-log2fc:
+.. _down-log2fc:
+.. _p-value:
+.. _min-fold:
 
-up-log2FC
-********************
-Users can customize the up-regulated fold change threshold by setting ``up-log2FC``, for example, if ``up-log2FC`` is set as ``1.00``, then result with log2(fold change) > 1.00 is retained.
+What enters the model?
+-------------------------
 
-down-log2FC
-**********************
-Users can customize the down-regulated fold change threshold by setting ``down-log2FC``, for example, if ``down-log2FC`` is set as ``-1.00``, then result with log2(fold change) < -1.00 is retained.
+The model compares stranded intervals and their full sequence context.
+The limma fit uses ``log2(signal + 0.001)``. The estimate measures the
+change in RT-stop signal. It does not directly estimate the fraction
+of molecules carrying Ψ.
 
+.. list-table::
+   :header-rows: 1
+   :widths: 28 36 36
 
-P.Value
-********************
-Users can customize the statistical test threshold by setting ``P.Value``, for example, if ``P.Value`` is set as ``0.05``, then result with p value < 0.05 is retained.
+   * - Setting
+     - Recommended
+     - Paper reproduction
+   * - Signal
+     - ``stopRatioFC``
+     - ``foldChange``
+   * - Missing observation
+     - Missing value (``NA``)
+     - Zero
+   * - Selection
+     - At least two valid observations per group by default
+     - Historical fold filter
+   * - Significance
+     - ``adj.P.Val`` < 0.05 (Benjamini–Hochberg)
+     - ``P.Value`` < 0.01 (nominal)
+   * - Effect
+     - ``logFC`` > 1 or ``logFC`` < −1
+     - ``logFC`` > 1 or ``logFC`` < −1
 
-min-fold
-**********************
-Users can customize the minimum stopRatioFC threshold of each group by setting ``min-fold``, for example, if ``min-fold`` is set as ``2.00``, then result with minimum ``stopRatioFC > 2.00`` (each sample) is retained.
+Recommended mode applies multiple-testing adjustment before representative
+selection and the optional minimum fold filter. A minimum coverage of 0
+disables the extra cutoff. Zero coverage still counts as invalid in this
+mode. Filling missing values with zero in historical analyses can make
+group-specific effects appear larger.
 
-.. note:: All user input will be recorded in a plain text file with suffix ``_pseUdiff_config.txt`` in psiFinder/config and help users to easily reload the previous config (by simply clicking ``CONFIG`` button).
+Run the same design in both modes
+------------------------------------
+
+Use comma-separated file lists with one path per replicate. Substitute
+your own paths. The numeric arguments after the file lists set upper and
+lower log2 fold-change cutoffs, the significance cutoff and the optional
+minimum fold. The last three arguments select the mode, minimum replicates
+and minimum coverage in both libraries.
+
+.. code-block:: bash
+
+   group1="/data/day0_r1.bed,/data/day0_r2.bed,/data/day0_r3.bed"
+   group2="/data/day4_r1.bed,/data/day4_r2.bed,/data/day4_r3.bed"
+   out="$HOME/psi-results/diff"
+   bash script/shell/pseudiff.sh Day0 Day4 "$group1" "$group2" \
+       1 -1 0.05 0 "$out" recommended 2 0
+   bash script/shell/pseudiff.sh Day0 Day4 "$group1" "$group2" \
+       1 -1 0.01 0 "$out" historical 2 0
+
+Explicit modes put the two runs in ``recommended/`` and ``historical/``
+under the chosen output directory.
+
+Audit the results
+--------------------
+
+Start with ``*_analysis.tsv`` and ``*_design.tsv``. Check the mode, signal,
+adjustment and sample assignment. Use ``*_observations.tsv`` to trace
+coverage and valid counts. The ``*_group1_only.tsv``, ``*_group2_only.tsv``
+and ``*_insufficient.tsv`` tables identify sites outside the quantitative
+comparison in Recommended mode.
+
+Use the results and threshold tables to verify selection before interpreting
+the volcano plot. Review ``*_group_members.tsv``, ``*_representatives.tsv``
+and ``*_loci.tsv`` for sites that share sequence context or map to more than
+one gene. See :doc:`Analysis modes`.

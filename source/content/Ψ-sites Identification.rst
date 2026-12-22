@@ -1,105 +1,171 @@
-Ψ-sites Identification
-=======================
+.. _sites-identification:
 
-.. role:: red
+Ψ-site identification
+========================
 
-.. contents::
-    :local:
+Use the **Ψ-sites Identification** tab to quantify reverse-transcription
+stops in the treated library relative to the control. Start with matching
+coordinate-sorted BAMs from :doc:`Transcripts Alignment`. Check which
+sample is assigned to **input** and which to **treat**.
 
-psiFinder ``Ψ-sites Identification`` was developed with a core C program--``psiFinder`` (as the core of psiFinder package), for seeking the reverse transcriptase stop sites (RTS) and output the overall RTS information.
+.. contents:: On this page
+   :local:
+   :depth: 1
+
+Prepare the evidence
+-----------------------
+
+.. raw:: html
+
+   <span id="input"></span>
+
+Choose the reference FASTA, the input BAM, the treated BAM and a writable
+output BED. Supply a BED12 gene annotation for gene-aware analysis. Keep
+the FASTA index (``.fai``) next to the FASTA. The bundled BED12 is for hg38.
 
 .. image:: /images/identification.png
    :align: center
+   :alt: Reference, control BAM, treatment BAM, output BED and identification settings
 
-To build rRNA datasets for overall Ψ identification, we first download files from three databases: Modomics, snOPY, and snoRNABase. Since human 5.8s rRNA (chr21:8212571-8212727), 18s rRNA (chr21:8209631-8211499), and 28s rRNA (chr21:8213888-8218941) have multiple copies in the genome, we extracted one of the copies for subsequent analyses. We calculate and gain the relative position of Ψ sites on each rRNA. Centering on these sites and extending 10 nt of upstream and downstream, we then extract 21 nt sequences in bulk and map them to human genome (-v 0 -a -m 1000 --best --strata) using bowtie. A total of 96 Ψ sites were obtained in the above copy and used as a positive subset of the dataset to perform ROC evaluation or SVM modeling. Meanwhile, using bedtools (v2.30.0) intersect tools (-v -s), the sites that were identified as not Ψ sites were extracted from the above copy and used as a negative subset of the dataset.
+Model 0 scans the genome, model 1 uses gene annotations and model 2
+requests both. In gene-aware mode the interface looks for a BED12 with
+the FASTA stem, then the bundled human BED12 for hg38. If prompted,
+choose the matching annotation.
 
-.. image:: /images/identification_psiFinder_workflow.png
-   :align: center
+.. _customize-psifinder-argument:
 
-Input
----------
+.. _search-psi-sites:
+.. _skip-read-with-soft-clip:
+.. _normalized-reads-to-the-locus-number:
+.. _keep-duplication:
 
-Users should choose to upload files in bam format for both CMC-input and CMC-treated groups. Upload reference genome file in fasta format and set the output path of directory. Input the file name for the output information (i.e. file name with ``.bed`` suffix).
+Identification options
+----------------------
 
-To set the output path of directory, users can right click in the pop up file chooser (click ``browse``) of ``Out file dir<path>``
+.. raw:: html
 
+   <span id="option"></span>
 
-Option
----------
-Multiple option are provided for psiFinder argument control.
+* ``-U`` enables the Ψ-site search. ``-s`` requests strand-specific
+  analysis. Uppercase ``-S`` skips reads with soft clipping.
+* ``-n`` normalizes reads by the number of loci. ``-c`` keeps duplicates.
+* ``-t`` and ``-r`` set the minimum tag count and reads per million.
+  ``-f`` sets the minimum fold change. ``-m`` sets the minimum ratio of
+  stop tags to mean tags.
+* ``-w`` sets the sequence window. Use ``-l`` and ``-L`` to set minimum and
+  maximum read lengths.
 
-customize psiFinder argument
-************************************
-if your want to customize the psiFinder argument, do not check :red:`get all psi information` or check :red:`plot ROC` option.
+The following example uses gene mode and the bundled hg38 annotation.
+Set ``control_bam``, ``treated_bam`` and ``out`` to your paths. Review the
+thresholds for your dataset. To check all engine options, use
+``script/bin/psiFinder --help`` from the installation root.
 
-get all psi information
-*************************
-If this option is checked, ``Detail`` argument input will be blocked and psiFinder will generate only the overall psi information file.
+.. code-block:: bash
 
-plot ROC
-*************************
-If this option is checked, ``Detail`` argument input will be blocked and psiFinder will run ROC analysis on overall psi information.
+   genome="$PWD/snakemake/genome/hg38.fa"
+   genes="$PWD/script/data/hg38.gencode.v30.tRNA.refseqNcRNA.geneAnno.bed12"
+   mkdir -p "$out"
+   bash script/shell/3.0_psiFinder.sh -g "$genome" -- \
+       script/bin/psiFinder --gene "$genes" --fa "$genome" --fai "$genome.fai" \
+       --input "$control_bam" --treat "$treated_bam" \
+       -p 1.5 -t 5 -r 0.05 -M 1 -f 1 -m 0 -s -n -w 20 -o "$out/sites.bed"
 
-search psi sites
-********************
-Correspond to psiFinder ``-U/--psi`` argument.
+Check the selected BED and the record under ``runs/normal-*/``.
+A header-only BED can represent a successful run with no candidates.
+The header ends with ``extendSeq``. A gene-mode record has 39 columns,
+including gene annotation. A 36-column record lacks the three gene fields.
+Keep the full gene-mode evidence for modules that require it.
 
-skip read with soft clip
-*************************
-Default is false, correspond to psiFinder ``-S/--soft`` argument.
+.. _get-all-psi-information:
+.. _plot-roc:
+.. _roc-receiver-operating-characteristic:
 
-normalized reads to the locus number
-********************************************
-Correspond to psiFinder ``-n/--norm`` argument.
+Get All and ROC
+------------------
 
-keep duplication
-*************************
-Default is false, correspond to psiFinder ``-c/--collapser`` argument.
+**Get All** produces an overall evidence table and a filtered subset.
+**Plot ROC** evaluates thresholds against reference labels and writes
+``*_ROC_psi_prediction.bed``. The ROC rule uses the metric with the best
+F1 score. Evaluate the reference set and the selected cutoff before
+interpreting the candidate list.
 
-Identify Ψ-sites using different approaches
----------------------------------------------
+.. important::
 
-(1) SVM: Support Vector Machine
-****************************************
-If ``SVM`` QT wideget is clicked and popouped:
+   Get All and ROC take the **treated** BAM before the **control** BAM.
+   The SVM and ANN training wrappers take the **control** first.
 
--  press ``BUILD`` button will run ``svm.sh`` and ``svm_build_totalRNA.r`` to generate file with ``_SVM_model.RData`` suffix, which is the support vector model built by SVM algorithm.
--  press ``PREDICT`` button will run ``svm_predict_totalRNA.sh`` and ``svm_predict_totalRNA.r`` to generate file with ``_svm_psi_prediction.bed`` suffix, which is the candidate Ψ-sites predicted by SVM algorithm.
+.. code-block:: bash
+
+   bash script/shell/get_all.sh "$genome" "$treated_bam" "$control_bam" "$out/all.bed"
+   bash script/shell/3.1_psiFinder_roc.sh "$genome" "$treated_bam" "$control_bam" "$out/roc.bed"
+
+Check the current run log before opening ``*_all.bed`` and ``*_filt.bed``.
+Get All checks engine counts and the filtered subset before replacing
+output files. Inspect any recovery directory reported on failure.
+
+.. _identify-sites-using-different-approaches:
+
+Train or apply a classifier
+------------------------------
+
+Use the total RNA panels to build a model from the two BAMs or apply
+a saved model to a compatible evidence BED. The training wrappers use
+bundled human reference sites. Review the evaluation plots and retain
+the model with the settings used to build it.
+
+.. _svm-support-vector-machine:
+
+SVM
+~~~~~~
+
+.. code-block:: bash
+
+   bash script/shell/svm.sh "$control_bam" "$treated_bam" "$genome" "$out/svm.bed"
+   bash script/shell/svm_predict_totalRNA.sh "$out/sites.bed" "$out/svm_svm_model.rds"
+
+Look for ``*_svm_model.rds`` and ``*_svm_psi_prediction.bed``.
 
 .. image:: /images/SVM.png
    :align: center
+   :alt: SVM training and prediction controls
 
-.. note:: All user input will be recorded in a plain text file with suffixes ``_svm_totalRNA_build.txt`` and ``_svm_totalRNA_predict.txt`` in psiFinder/config and help users to easily reload the previous config (by simply clicking ``CONFIG`` button).
+.. _ann-artificial-neural-network:
 
-(2) ANN: Artificial Neural Network
-*****************************************
-If ``ANN`` QT wideget is clicked and popouped:
+ANN
+~~~~~~
 
--  press ``Build`` button will run ``ann.sh`` and ``ann_build_totalRNA.r`` to generate file with ``_ANN_model.RData`` suffix, which is the artifical neuralnet model (resilient backpropagation with weight backtracking, two layers, each 12 neuron).
--  press ``PREDICT`` button will run ``ann_predict_totalRNA.sh`` and ``ann_predict_totalRNA.r`` to generate file with ``_ann_psi_prediction.bed`` suffix, which is the candidate Ψ-sites predicted by ANN algorithm.
+.. code-block:: bash
+
+   bash script/shell/ann.sh "$control_bam" "$treated_bam" "$genome" "$out/ann.bed"
+   bash script/shell/ann_predict_totalRNA.sh "$out/sites.bed" "$out/ann_ann_model.rds"
+
+Look for ``*_ann_model.rds`` and ``*_ann_psi_prediction.bed``.
+This build provides total RNA training only.
 
 .. image:: /images/ANN.png
    :align: center
+   :alt: ANN training and prediction controls
 
+.. _user-defined-customize-key-thresholds:
 
-.. note:: All user input will be recorded in a plain text file with suffixes ``_ann_totalRNA_build.txt`` and ``_ann_totalRNA_predict.txt`` in psiFinder/config and help users to easily reload the previous config (by simply clicking ``CONFIG`` button).
+User-defined thresholds
+--------------------------
 
-(3) ROC: Receiver Operating Characteristic
-*************************************************
-If ``plot ROC`` option is checked,  ``3.1_psiFinder_roc.sh`` will run ``roc.r`` to generate file with ``_roc_psi_prediction.bed`` suffix, which is the candidate Ψ-sites gained by ROC best threshold (determined by one of the six variables with the highest F1 score).
-
-
-(4) User-defined: Customize key thresholds
-********************************************
-By user-defined thresholds with stringent statistical controls, psiFinder allows users to filter and preserve highly reliable true positive Ψ sites (expertise of threshold determination is needed).
-
-.. image:: /images/User-defined.png
-   :align: center
-
-
-Schematic overview of the six key metrics:
+Open **User-defined** to apply six thresholds to a psiFinder evidence
+BED. The positional arguments after the BED, in order, are
+``treatPreRpmFold``, ``preRpmFoldRatio``, ``treatAfterRpmFold``,
+``afterRpmFoldRatio``, ``treatStopRatio`` and ``stopRatioFC``.
 
 .. image:: /images/principle.png
    :align: center
+   :alt: Diagram of the six RT-stop metrics used for threshold selection
 
-.. note:: All user input will be recorded in a plain text file with suffixes ``_user_defined_predict.txt`` in psiFinder/config and help users to easily reload the previous config (by simply clicking ``CONFIG`` button).
+.. code-block:: bash
+
+   bash script/shell/user_defined.sh "$out/sites.bed" \
+       "$pre" "$pre_ratio" "$after" "$after_ratio" "$stop" "$stop_ratio"
+
+The filter checks the reference base and coverage before applying all
+six cutoffs. Inspect ``*_user_defined_psi_prediction.bed`` and the evaluation
+report. Pass the candidate BED, with its evidence columns intact, to
+:doc:`Ψ-sites Annotation`.

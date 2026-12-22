@@ -1,18 +1,47 @@
-Ψ-sites Codon Preference
-==================================
+.. _sites-codon-preference:
 
-.. contents::
-    :local:
+Codon preference with CodonPre
+=================================
 
-psiFinder ``Ψ-sites Codon Preference`` utilize `MetaPlotR <https://github.com/olarerin/metaPlotR>`_ to generate codon preference result for Ψ-sites.
+.. raw:: html
+
+   <span id="input"></span>
+
+Open **Tools → CodonPre**. Use a candidate BED with genomic strand, a
+genome FASTA, a transcript GTF and a feature annotation BED6 for the
+same assembly. Select the mode before running.
 
 .. image:: /images/CodonPre.png
    :align: center
+   :alt: CodonPre inputs and transcript selection mode
 
+Run and interpret the analysis
+---------------------------------
 
-Input
----------------------------------------------
+.. code-block:: bash
 
-Users should choose to upload files (i.e. psiFinder result) to ``CodonPre`` QT widget in bed format, genome fasta file, genome annotation file, and transcript annotation file (the same file for psiAnnotator ``--anno`` input).
+   bash script/shell/codon_preference.sh -i "$sites" -g "$genome" \
+       -a "$gtf" -A "$annotation_bed6" -M recommended
 
-.. note:: All user input will be recorded in a plain text file with suffix ``_codon_preference_config.txt`` in psiFinder/config and help users to easily reload the previous config (by simply clicking ``CONFIG`` button).
+**Recommended** uses the same :doc:`transcript selection <Ψ-sites Distribution>`
+as MetaGene. It follows the selected transcript's coding frame in transcript
+direction, including codons split across exon boundaries. A site in a UTR
+is not reassigned to a coding region on another isoform. Check the log for
+incomplete codons or codons without a usable frame.
+
+**Paper reproduction** (``-M historical``) uses the first candidate in
+annotation order, the original mRNA offset and a contiguous codon window.
+These rules can change the codon or position assigned to the same locus.
+
+Check the denominators
+-------------------------
+
+The site table ``*_codon_preference_bed.txt`` records positions **1, 2
+or 3** in the codon. The summary ``*_codon_preference.txt`` and the
+plot ``*_codon_preference.pdf`` include only codon–position groups
+observed more than once. A site can therefore appear in the site table
+without contributing to the summary.
+
+Close the result dialog to re-enable **START**. Use separate BED prefixes
+when comparing modes or running MetaGene in parallel. See
+:ref:`transcript-lock` for the shared-output protection.

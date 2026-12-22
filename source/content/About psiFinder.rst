@@ -1,13 +1,26 @@
 About psiFinder
 ==================
 
-Contact US
-^^^^^^^^^^^^
-psiFinder is devoted to meet the needs of Ψ-sites data analyses!
+psiFinder is developed by the Yang Lab at the
+`RNA Bioinformatics Facility <https://rna.sysu.edu.cn/>`_,
+Sun Yat-sen University. It supports analysis of pseudouridine candidates
+in coding and non-coding RNA from reverse-transcription stop data.
 
-psiFinder is under constant maintenance and improvement and is developed by the `RNA Bioinformatics Facility <https://rna.sysu.edu.cn/>`_ at the Sun Yat-sen University, Yang Lab.
+.. _contact-us:
 
-Any questions about the usage, comments or suggestions are appreciated.
+Report a problem
+-------------------
 
-The contact :
-Zhirong Chen: chenzhr23@gzucm.edu.cn
+For questions and feedback, contact **Zhirong Chen** at
+`chenzhr23@gzucm.edu.cn <mailto:chenzhr23@gzucm.edu.cn>`_.
+Include the archive checksum, Linux distribution, relevant tool and
+analysis mode, and a short description of the steps that triggered the
+problem. For launch issues, include the output of ``./psiFinder --runtime-check``
+and ``./psiFinder --display-check``.
+
+Review logs before sharing them. Remove personal paths, private sample
+names, access credentials and unpublished sequences. For online enrichment,
+the status and detail columns usually give a useful starting point.
+
+See the `documentation source <https://github.com/chenzhr23/psiFinder_docs>`_
+and :ref:`release-files` for the version covered by these pages.

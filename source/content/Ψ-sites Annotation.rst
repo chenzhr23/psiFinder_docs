@@ -1,23 +1,66 @@
-Ψ-sites Annotation
+.. _sites-annotation:
+.. _sites-file:
+
+Annotating Ψ sites
 =====================
 
-.. contents::
-    :local:
+.. raw:: html
 
+   <span id="input"></span>
 
-psiFinder ``Ψ-sites Annotation`` was developed with a core C program--``psiAnnotator``, for Ψ-sites annotation.
+Use **Ψ-sites Annotation** to assign genomic features to candidate sites.
+Keep the full psiFinder prediction BED with strand, signal and extended
+sequence. The separate **reference** file is BED6. For human hg38, the
+application supplies the file used below.
 
 .. image:: /images/annotation.png
    :align: center
+   :alt: Site evidence BED, annotation BED6 and mode in the annotation panel
 
-Input
----------------------------------------------
-Users should choose to upload files (i.e. psiFinder result) in bed format to generate non-redundant Ψ-sites and get corresponding annotation files.
+.. _reference-annotation-file:
 
-Ψ-sites file
-****************
-``--bed`` option require a bed/bam file, e.g. psiFinder result in bed format.
+Run psiAnnotator
+-------------------
 
-reference annotation file
-******************************
-``--anno`` option require a annotation file in bed6 format, default psiFinder provides a build-in annotation file named ``hg38.genecode.v30.tRNA.snoRNA.miRNA.rmsk.exonFeatures.bed6``
+Select :doc:`the analysis mode <Analysis modes>` before launching the job.
+Use a copy of the site BED in its own directory. For an input called
+``sites.bed``, the script also creates ``sites.bed6`` beside it. Give the
+reference a different path.
+
+.. code-block:: bash
+
+   annotation_bed6="$PWD/script/data/hg38.genecode.v30.tRNA.snoRNA.miRNA.rmsk.exonFeatures.bed6"
+   bash script/shell/4_psiAnnotator.sh "$sites" "$annotation_bed6" recommended
+
+Use ``historical`` as the last argument for Paper reproduction.
+Recommended groups by the full ``extendSeq`` including the marked site
+``Y``. Historical grouping uses the sequence after ``Y``. Different
+upstream contexts can therefore share a historical group.
+
+Choose the output for your next step
+---------------------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 41 59
+
+   * - File suffix
+     - Use
+   * - ``_anno.bed``
+     - Site annotations for :doc:`Ψ-sites snoRNA Target Prediction`. Supply the original site BED as well.
+   * - ``_anno_stopRatioFC.txt``
+     - Review annotated locations and their reported signal.
+   * - ``_add_seq_group_uniq.txt``
+     - Representative annotations with sequence context for :doc:`Ψ-sites Motif Searching`.
+   * - ``_group_members.tsv``
+     - Follow each member back to its locus and selected representative.
+   * - ``_representatives.tsv``
+     - Inspect the retained row, selection rule, number of loci and ambiguity flags.
+   * - ``_loci.tsv``
+     - Recover locus-level assignments when a sequence maps to multiple sites.
+   * - ``_uniq_chrloc.txt`` and ``_uniq_seq.txt``
+     - Compare coordinate-based or sequence-based identifiers in :doc:`Companion tools`.
+
+A representative sequence can occur at multiple genomic loci or overlap
+more than one gene. Inspect ``n_loci``, ``n_genes`` and ``ambiguous`` before
+assigning a gene to an enrichment list.

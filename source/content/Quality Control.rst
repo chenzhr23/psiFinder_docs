@@ -1,41 +1,67 @@
-Quality Control
-=================
+.. _quality-control:
 
-.. role:: red
+Read quality control
+=======================
 
-.. contents::
-    :local:
+.. raw:: html
 
-psiFinder ``Quality Control`` utilized `cutadapt <https://cutadapt.readthedocs.io/en/stable/guide.html>`_ to control quality for input sequencing reads.
-Users should choose to upload input files suitable for `cutadapt <https://cutadapt.readthedocs.io/en/stable/guide.html>`_ software.
+   <span id="input"></span>
 
+The **Quality Control-SE** and **Quality Control-PE** panels run Cutadapt.
+Choose control and treated files with distinct sample stems. Supported
+extensions are ``.fq``, ``.fastq``, ``.fq.gz`` and ``.fastq.gz``. Compressed
+and uncompressed files may be mixed when their extensions match the data.
 
-.. tip:: **single-end**: Upload sequencing reads in ``fastq|fq|fastq.gz|fq.gz`` format from :red:`single-end` reverse transcription stop data.
+Single-end reads
+-------------------
+
+Provide one file for the control and one for the treatment. Set barcode
+lengths and adapter sequences separately at each end as needed. The example
+uses a minimum read length of 20, a minimum adapter overlap of 3 and
+quality cutoffs of 15. Set these values for your experiment.
+
+.. code-block:: bash
+
+   bash script/shell/1_QC_SE.sh -a "$control" -b "$treated" \
+       -k 2 -l 3 -m 20 -n 0.1 -p 15 -q 15 -o "$out"
+
+Look for ``<sample>.cutadapt.*`` and ``<sample>_statistics.txt``.
+Check retained reads and lengths in the report before alignment.
 
 .. image:: /images/QC_SE.png
    :align: center
+   :alt: Control and treated single-end reads with separate trimming settings
 
+Paired-end reads
+-------------------
 
-.. tip:: **paired-end**: Upload sequencing reads in ``fastq|fq|fastq.gz|fq.gz`` format from :red:`paired-end` reverse transcription stop data.
+Supply four FASTQ files. Lowercase ``-a`` and ``-b`` identify the first mates
+of control and treatment. Uppercase ``-A`` and ``-B`` supply the corresponding
+second mates. Keep the pair order synchronized.
+
+.. code-block:: bash
+
+   bash script/shell/1_QC_PE.sh \
+       -a "$control_R1" -A "$control_R2" -b "$treated_R1" -B "$treated_R2" \
+       -k 2 -l 3 -m 20 -n 0.1 -p 15 -q 15 -o "$out/R1" -O "$out/R2"
+
+Check both ``*.read1.cutadapt.*`` and ``*.read2.cutadapt.*`` outputs.
+The paired Cutadapt report is written under the first output directory.
+Use ``bash script/shell/1_QC_PE.sh --help`` for the end-specific barcode
+and adapter arguments.
 
 .. image:: /images/QC_PE.png
    :align: center
+   :alt: Paired-end quality control with control and treatment mates
 
-Input
-************************************
-Users can choose to upload files with one of the format suffixes ``fastq|fq|fastq.gz|fq.gz`` for both CMC-input and CMC-treated groups. The ``Quality Control`` QT widget accept the argument of command-line adapter trimming tools `cutadapt <https://cutadapt.readthedocs.io/en/stable/guide.html>`_.
+.. _merge-paired-end-reads:
+.. _collapse-duplicated-reads:
 
-Merge paired-end reads
-************************************
-For paired-end data, psiFinder provides a ``Merge Reads`` panel to merge paired libraries before downstream analyses.
+Continue to alignment
+------------------------
 
-.. image:: /images/Merge_Reads.png
-   :align: center
-
-Collapse duplicated reads
-************************************
-The ``Collapse reads`` panel removes duplicated reads after quality trimming or merging, reducing redundant read records before alignment.
-
-.. image:: /images/Collapse_reads.png
-   :align: center
-
+Trimming produces paired read files. The supplied
+:doc:`alignment form <Transcripts Alignment>` and :doc:`snakemake pipline`
+each take a single read stream per condition. Prepare those streams using
+the orientation and RT-stop end defined by your protocol. Do not use mates
+as conditions or concatenate them into a single library by default.

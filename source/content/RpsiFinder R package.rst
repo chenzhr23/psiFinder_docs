@@ -10,7 +10,7 @@ reproducible inside an R session.
 
 Source repository: `chenzhr23/RpsiFinder <https://github.com/chenzhr23/RpsiFinder>`_
 
-.. role:: red
+.. note:: RpsiFinder is installed separately. The desktop analysis modes, online retry controls and Snakemake run directories in this guide apply to the Linux application. Check the R package documentation for its own options.
 
 .. contents::
     :local:
