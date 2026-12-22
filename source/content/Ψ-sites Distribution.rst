@@ -37,6 +37,29 @@ without a mode opens with this setting.
 Use ``-M historical`` for the earlier rules. Quick Start forwards its
 ``analysis_mode`` setting to the distribution step.
 
+.. _transcript-resources:
+
+Working with a full GTF
+---------------------------
+
+Use the complete GTF for the matching assembly. MetaGene and
+:doc:`CodonPre <Ψ-sites Codon Preference>` prepare it according to the
+selected mode. Manually clipping exons to short windows around the
+sites can alter transcript lengths and coding frames.
+
+* **Recommended** keeps complete transcripts with an exon overlapping
+  a site on the same strand. It retains distant exons and coding
+  intervals. Sorting uses bounded memory buffers and temporary disk space.
+* **Paper reproduction** keeps all transcripts on each chromosome
+  represented in the site input and sorts one chromosome at a time.
+  This preserves the original ordering of equal coordinates. Peak memory
+  still depends on the largest chromosome processed.
+
+Choose a writable directory with space for temporary files beside the
+site BED. If no overlapping exons are found, check the assembly, chromosome
+names and strand column in both files. Use separate BED prefixes when
+comparing modes. See :ref:`transcript-lock`.
+
 .. _metagene-output:
 
 Inspect the distribution

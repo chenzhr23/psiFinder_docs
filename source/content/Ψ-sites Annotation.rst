@@ -37,6 +37,22 @@ Recommended groups by the full ``extendSeq`` including the marked site
 ``Y``. Historical grouping uses the sequence after ``Y``. Different
 upstream contexts can therefore share a historical group.
 
+.. _empty-annotation:
+
+When no sites remain
+-----------------------
+
+Keep the prediction BED's original filename, including the model suffix
+such as ``_svm_psi_prediction.bed`` or ``_ann_psi_prediction.bed``. An empty
+BED contains no fields from which to infer the model's columns.
+
+If annotation finishes with ``NO_RESULTS``, the representative BED is empty
+and the TXT and XLSX tables contain their headers. Check the positive
+prediction BED first. If it contains sites, check the reference assembly,
+strand and feature overlaps. Use a fresh output directory so that an old
+plot cannot be mistaken for a new result. For pipeline runs, check the
+:ref:`Quick Start manifest <quick-empty>`.
+
 Choose the output for your next step
 ---------------------------------------
 

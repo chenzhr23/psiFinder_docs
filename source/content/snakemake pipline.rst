@@ -111,6 +111,26 @@ Keep the original reads accessible when rerunning a saved configuration.
 Use :doc:`Ψ-sites and snoRNA Interaction` for individual duplexes or
 :doc:`Ψ-sites Annotation` to trace the retained loci.
 
+.. _quick-empty:
+
+A completed run with no annotated sites
+-------------------------------------------
+
+In the run directory, open ``manifest.json``. If ``state`` is ``complete`` and
+``annotation_status`` is ``NO_RESULTS``, the workflow finished with no
+annotated sites. Check the :ref:`model-specific prediction and annotation
+tables <empty-annotation>` before changing any thresholds.
+
+For example, an SVM run can score many sites and call none positive.
+Compare the total and positive BEDs under ``snakemake/output/svm/``.
+The annotation tables keep their headers. If requested, target prediction
+produces empty results without inferring targets, and the MetaGene PDF
+explains why the distribution was skipped. A failed job or a missing
+required output needs investigation in ``quickstart.log``.
+
+For a model with tied cross-validation errors, see
+:ref:`how to read the SVM tuning plot <svm-tuning>`.
+
 .. _star-preflight-log:
 
 If the STAR index build stops before alignment

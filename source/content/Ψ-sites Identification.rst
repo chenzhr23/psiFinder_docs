@@ -113,6 +113,7 @@ a saved model to a compatible evidence BED. The training wrappers use
 bundled human reference sites. Review the evaluation plots and retain
 the model with the settings used to build it.
 
+.. _svm-tuning:
 .. _svm-support-vector-machine:
 
 SVM
@@ -123,7 +124,19 @@ SVM
    bash script/shell/svm.sh "$control_bam" "$treated_bam" "$genome" "$out/svm.bed"
    bash script/shell/svm_predict_totalRNA.sh "$out/sites.bed" "$out/svm_svm_model.rds"
 
-Look for ``*_svm_model.rds`` and ``*_svm_psi_prediction.bed``.
+Training saves ``*_svm_model.rds``. Inspect ``*_tuning.tsv`` for the
+cross-validation error at each combination of cost and gamma. In Quick
+Start, look under ``snakemake/output/svm/<comparison>/`` in the run directory.
+
+If the errors are all equal, ``*_tmodel_plot.pdf`` shows a point for each
+parameter pair and marks the pair selected by ``tune()``. The same view
+shows finite errors on an incomplete grid. Training can finish with a
+flat grid if a valid model exists. A tie gives no evidence that one pair
+performs better. Review the evaluation plots before using the model.
+
+Prediction writes ``*_svm_total_prediction.bed`` for all scored sites and
+``*_svm_psi_prediction.bed`` for positive calls. If the second file is
+empty, :ref:`check the annotation status <empty-annotation>`.
 
 .. image:: /images/SVM.png
    :align: center

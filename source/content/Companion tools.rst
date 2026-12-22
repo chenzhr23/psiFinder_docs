@@ -5,6 +5,8 @@ Open **Tools** with **Alt+T** to reach these commands, including on a
 small screen. For command-line examples, activate the dedicated analysis
 environment and work from the installation directory.
 
+.. _tracks-region:
+
 rtsTracks
 ------------
 
@@ -18,13 +20,26 @@ human BED12. Confirm the assembly yourself even if coordinates are valid.
    :align: center
    :alt: Inputs for plotting reverse-transcription stops and read coverage
 
-For example, use a region BED and matching BAMs. The last argument
-specifies the highlight for the plot.
+For a BAM-based plot, provide **one region per BED file**. Use tabs
+between fields, a zero-based start, an exclusive end greater than the
+start, and ``+`` or ``-`` in column 6. The region check ignores blank lines
+and lines beginning with ``#``. A file with zero or multiple regions, or
+an invalid interval or strand, exits with code 2 before BAM processing
+or replacement of existing tracks.
+
+For several regions, run each separately with a distinct output prefix.
+The example below writes one BED6 interval to ``region.bed``. Set ``out``
+to a new directory and set ``genome``, ``treated_bam`` and ``control_bam``
+to matching hg38 files. Choose the highlight in the last argument to
+match your region.
 
 .. code-block:: bash
 
+   mkdir -p "$out"
+   region_bed="$out/region.bed"
+   printf 'chr21\t8209631\t8211499\t18S\t0\t+\n' > "$region_bed"
    bash script/shell/stoprate_plot_psiFinder.sh \
-       "$region_bed" "$genome" "$treated_bam" "$control_bam" "$out/track" 26
+       "$region_bed" "$genome" "$treated_bam" "$control_bam" "$out/track" 33
 
 When plotting precomputed site measurements, use a 39-column psiFinder
 evidence BED, optionally with a final label. A BED6 feature reference

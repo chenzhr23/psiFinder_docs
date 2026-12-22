@@ -33,6 +33,11 @@ incomplete codons or codons without a usable frame.
 annotation order, the original mRNA offset and a contiguous codon window.
 These rules can change the codon or position assigned to the same locus.
 
+Supply a complete annotation so that the coding frame can be followed
+across exons. CodonPre shares :ref:`GTF preparation and temporary storage
+requirements <transcript-resources>` with MetaGene. In Paper reproduction
+mode, allow enough memory for the largest selected chromosome.
+
 Check the denominators
 -------------------------
 

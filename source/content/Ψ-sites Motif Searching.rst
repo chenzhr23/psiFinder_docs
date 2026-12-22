@@ -36,6 +36,48 @@ separate directory with a unique suffix. Allow space for each job's
 temporary HOMER background. Look in ``full_gene_HomerGenomeResults/``
 inside that directory for the workbook, motif figures and mRNA profiles.
 
+.. _motif-minimum:
+
+Check how many sequences entered the search
+----------------------------------------------
+
+Open ``motif_input.tsv`` in the **Motif output** directory. Compare
+``eligible_sequences`` with ``minimum``. The search requires **at least
+30 sequences after filtering and deduplication**. Counting the input
+BED rows alone can overestimate the number available.
+
+* With 29 eligible sequences, the status is ``INSUFFICIENT_INPUT``.
+  findMotif exits with code 2 before starting HOMER. Check the input
+  filters and use a larger set of distinct eligible sequences.
+* With 30 eligible sequences, the status is ``ELIGIBLE`` and the search
+  can start. Check the final log for completion. A separate threshold
+  applies to each motif at the plotting step.
+
+.. _motif-seed:
+
+Repeat a search with the same background settings
+----------------------------------------------------
+
+findMotif uses seed **42** by default for HOMER background sampling.
+To choose a seed, set ``PSIFINDER_MOTIF_SEED`` to an integer from 0 to
+2147483647. For example, to test another background with the inputs above,
+run the following command from the installation directory.
+
+.. code-block:: bash
+
+   PSIFINDER_MOTIF_SEED=43 bash script/shell/findMotif.sh "$sites" "$table"
+
+For the graphical interface, launch ``PSIFINDER_MOTIF_SEED=43 ./psiFinder``
+from the same terminal. The setting applies to that launch.
+
+Keep the BED, annotation table, reference genome, HOMER and Perl versions
+fixed for comparisons. In each ``*_HomerGenomeResults/`` directory, save
+``sampling.tsv`` with the results. It records the seed, Perl version,
+sampler calls, HOMER options and SHA-256 digests of ``target.fa`` and
+``background.fa``. Compare the digests for the same region across runs.
+A different background can change the motifs and the number of plots.
+Earlier releases may have sampled a different background.
+
 Why is a logo missing?
 -------------------------
 

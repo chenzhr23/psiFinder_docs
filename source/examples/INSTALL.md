@@ -517,6 +517,21 @@ BED12 next to the FASTA (e.g. sample.fa and sample.bed12). For hg38.fa it can
 fall back to the bundled human annotation. Check the reference, BAMs and BED12
 use the same assembly. Coordinate checks cannot prove assembly identity.
 
+For a BAM-based rtsTracks plot, supply exactly one tab-separated genomic
+region per file. Use BED coordinates and put + or - in column 6. Split
+multiple regions into separate requests with different output prefixes.
+
+SVM training writes *_tuning.tsv with the cross-validation errors. On a flat
+grid the tuning plot shows individual cost/gamma combinations and the pair
+selected by tune(). A tied grid does not by itself establish predictive power.
+Review the evaluation files before applying the model.
+
+If no annotated sites remain, psiAnnotator writes an empty BED and tables
+with headers. Quick Start records annotation_status as NO_RESULTS in the
+manifest and retains its empty result files. A requested MetaGene PDF in
+such a run contains a status message. No target inference is made. Use a
+fresh output directory for each standalone run.
+
 PUSscan splits rows 80/20 with seed 42 before fitting the 4-mer vocabulary.
 The model saved to disk uses the training split only. The _model_metadata.json
 and _heldout.tsv sidecars record versions, row counts, held-out sequences and
@@ -525,10 +540,17 @@ The bundled model uses the original learned vocabulary and probabilities,
 serialized with scikit-learn 1.10.0. Load only trusted pickle files. Prediction
 accepts an annotation TXT with extendSeq_20nt or a table with Y_extendSeq_20nt.
 The 41-base window must have T, U or Y at position 21. Other rows remain
-in the table as Not_scored. Training requires a class column as well.
+in the table as Not_scored. Training accepts either of the same sequence
+columns, requires a nonempty class label and rejects invalid windows.
+Both routes uppercase the bases and mask position 21 as Y. If both columns
+are present, Y_extendSeq_20nt takes precedence.
+
 For findMotif, pair the site BED with the corresponding psiAnnotator
 *_add_seq_group_uniq.txt table (name, gene_feature, gene_biotype, extendSeq).
-A run with no qualifying motifs exports tables without a logo PDF.
+The search needs at least 30 eligible sequences after filtering and
+deduplication. See motif_input.tsv for the count, threshold, seed and
+status. INSUFFICIENT_INPUT stops before HOMER with exit code 2.
+A completed search with no qualifying motifs exports tables without a logo PDF.
 For each plotted motif with at least three distinct annotated mRNA
 sequences, findMotif also requests standard and normalized MetaGene plots
 in recommended mode. This step uses the downloaded hg38 FASTA and GENCODE
@@ -536,6 +558,13 @@ v32 GTF in `snakemake/script/metagene/`. It keeps the full transcripts
 with matching exons in a temporary file. Wait for the plots to finish.
 If an mRNA plot fails, inspect the reported reference or `*_metagene.log`.
 The command reports an error and retains the motif tables and primary plots.
+The supported HOMER Perl background samplers use seed 42 by default.
+To choose a different seed, set PSIFINDER_MOTIF_SEED to a decimal integer
+from 0 to 2147483647 before launching the application or script. Keep the
+input BED, genome build, HOMER and Perl versions fixed when comparing runs.
+Each region's sampling.tsv records the seed, sampler invocations, options
+and SHA-256 hashes of target.fa and background.fa. Verify these hashes
+before comparing results. Changing tool versions can affect output.
 Each findMotif job prepares its own temporary HOMER background under its
 output directory. Allow space for each concurrent job. If HOMER fails or
 the sequence counts or background files are invalid, the analysis stops.
@@ -773,6 +802,15 @@ keep their saved thresholds. Quick Start files without analysis_mode use
 historical behavior.
 
 ### Transcript selection in MetaGene and CodonPre
+
+MetaGene and CodonPre select whole transcripts that overlap the stranded
+sites in recommended mode. They retain distant exons and coding intervals
+before computing transcript lengths. Sorting uses bounded buffers with
+temporary disk space next to the BED. Historical mode retains all transcripts
+on each requested chromosome and sorts one chromosome at a time with bedtools
+to preserve its original ordering of coordinate ties. Memory use in that
+mode depends on the largest selected chromosome. Allow writable temporary
+space beside the input and wait for completion.
 
 Recommended mode selects one eligible overlapping transcript per chromosome,
 1-based site coordinate, strand and gene ID. It prefers the longest spliced

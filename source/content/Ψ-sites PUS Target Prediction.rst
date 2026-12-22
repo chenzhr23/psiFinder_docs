@@ -12,6 +12,8 @@ experimental enzyme–substrate assignment.
    :align: center
    :alt: PUSscan model training and prediction controls
 
+.. _pus-windows:
+
 Prepare a sequence table
 ---------------------------
 
@@ -19,11 +21,20 @@ Prepare a sequence table
 
    <span id="input"></span>
 
-Use a tab-delimited annotation TXT with ``extendSeq_20nt`` or a table
-with a ``Y_extendSeq_20nt`` column. Supply a 41-base sequence with T, U
-or Y at position **21**. Retain one row per example and keep the
-identifier columns needed to join results back to sites. Invalid
-windows are retained in the prediction table with ``Not_scored``.
+Training and prediction accept a tab-delimited table with either
+``extendSeq_20nt`` or ``Y_extendSeq_20nt``. If both are present, PUSscan
+uses ``Y_extendSeq_20nt``. Keep one row per example and retain the
+identifiers needed to match predictions back to sites.
+
+Each window must contain **41 bases**. Use A, C, G, T, U or N for
+the 20 flanking bases on each side. Position **21** may be T, U or Y
+under either column name. PUSscan converts letters to uppercase and
+replaces the central base with Y before computing sequence features.
+
+* **Training** requires a nonempty ``class`` label on every row. An
+  invalid window stops training. Correct the reported rows and rerun.
+* **Prediction** retains invalid windows with the label ``Not_scored``.
+  Count these rows separately when summarizing predictions.
 
 Use the supplied model
 -------------------------
@@ -46,8 +57,9 @@ and was serialized with scikit-learn 1.10.0.
 Train a model with your own labels
 -------------------------------------
 
-Add a ``class`` column to the training table. Use a separate prediction
-table for the sites of interest.
+Include at least two classes with at least two observations each.
+Use a separate prediction table for the sites of interest. Set
+``training_table``, ``predict_table`` and ``out`` to your own paths.
 
 .. code-block:: bash
 

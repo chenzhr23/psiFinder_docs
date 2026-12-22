@@ -15,53 +15,86 @@ the interface only. Analysis also requires the tools in the Conda environment.
 psiFinder download
 ---------------------
 
-Download both files from `Figshare v6 <https://doi.org/10.6084/m9.figshare.30129355.v6>`_
+Download both files from `Figshare v7 <https://doi.org/10.6084/m9.figshare.30129355.v7>`_
 to a new directory. This archive was published on **22 December 2026**.
 
-* `psiFinder-latest-linux-x86_64.tar.gz <https://figshare.com/ndownloader/files/72909436>`_ (276,887,113 bytes)
-* `SHA256SUMS.txt <https://figshare.com/ndownloader/files/72909433>`_ (103 bytes)
+* `psiFinder-latest-linux-x86_64.tar.gz <https://figshare.com/ndownloader/files/72913774>`_ (276,886,079 bytes)
+* `SHA256SUMS.txt <https://figshare.com/ndownloader/files/72913771>`_ (103 bytes)
 
-If a direct download returns an empty file or an HTML page, open the
-Figshare v6 record in a browser and use **Download file** beside each
-filename. On WSL2, copy both files into your Linux home directory.
+If a download returns an empty file (for example, HTTP 202 with zero
+bytes) or an HTML page, open the Figshare v7 record in a browser. Use
+**Download file** beside each filename and check both sizes above. If
+your browser adds a number to either filename, restore the names shown
+above in a new directory. On WSL2, copy both files into your Linux home
+directory.
 
 **Archive SHA-256**
 
 .. code-block:: text
 
-   5436b50a9d33cf14e05792619ab91958d498b3092008eb8c799f3a51e7f49ada
+   4af080a2e9bfeb5e5b2f90475702b15f35072595603929b3953a56dcf61377fc
 
 Older builds use the same filename. Check the digest before
 :ref:`unpacking <verify-archive>`. Record the Figshare version and digest
 alongside your analysis settings.
 
-.. _release-notes-for-figshare-v5:
 .. _release-notes:
 
-Release notes for Figshare v6
+Release notes for Figshare v7
 --------------------------------
 
-**v6** is the version of the `Figshare record <https://doi.org/10.6084/m9.figshare.30129355>`_.
-The `v5 archive <https://doi.org/10.6084/m9.figshare.30129355.v5>`_ has the
-same filename. To upgrade, download both v6 files, verify the checksum
-and unpack into an empty directory. Keep your previous installation
-until you have checked your settings and results.
+**v7** is the version of the `Figshare record <https://doi.org/10.6084/m9.figshare.30129355>`_.
+The archive filename still contains ``latest``. Download both v7 files,
+verify the checksum and unpack into an empty directory. Keep your old
+installation until you have checked your settings and results.
 
-Four changes affect existing workflows.
+Changes in v7
+~~~~~~~~~~~~~~~~
 
-* :ref:`MIscan settings <miscan-settings>` now start at a score of 140,
+#. :ref:`SVM training <svm-tuning>` saves a tuning table and uses a
+   two-dimensional plot if all cross-validation errors are equal.
+#. :ref:`Quick Start <quick-empty>` and :ref:`psiAnnotator <empty-annotation>`
+   record a successful run with no annotated sites. Empty tables retain
+   the column names for the selected model.
+#. :ref:`findMotif input <motif-minimum>` requires at least 30 eligible
+   sequences. Check the count in ``motif_input.tsv``.
+#. :ref:`MetaGene and CodonPre <transcript-resources>` use less memory
+   when preparing transcripts from a full annotation.
+#. :ref:`HOMER background sampling <motif-seed>` uses seed 42 by default.
+   Save the per-region checksums when comparing runs.
+#. :ref:`PUSscan training and prediction <pus-windows>` accept the same
+   sequence columns and central bases.
+#. :ref:`BAM-based rtsTracks <tracks-region>` checks for one valid region
+   before processing alignments or replacing output files.
+
+.. _release-notes-for-figshare-v6:
+
+Changes in Figshare v6
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The `v6 archive <https://doi.org/10.6084/m9.figshare.30129355.v6>`_ introduced
+the following changes, all retained in v7.
+
+* :ref:`MIscan settings <miscan-settings>` start at a score of 140,
   energy of −10 kcal/mol and scaling of 4, with strict seed pairing off.
   Review older configurations if the three numeric fields are all zero.
-* :ref:`findMotif <motif-mrna>` now waits for and verifies both mRNA
+* :ref:`findMotif <motif-mrna>` waits for and verifies both mRNA
   distribution plots for each eligible motif. If plotting fails, the
   motif tables and completed primary figures remain available.
-* :ref:`Standalone MetaGene <metagene-output>` now prints the absolute
+* :ref:`Standalone MetaGene <metagene-output>` prints the absolute
   path to the results beside your input BED, including paths with spaces.
-* :ref:`Quick Start <star-preflight-log>` now records a failed STAR
+* :ref:`Quick Start <star-preflight-log>` records a failed STAR
   resource check in both the main log and the index log, even when
   STAR cannot start.
 
-**Features retained from previous releases**
+.. _release-notes-for-figshare-v5:
+
+Earlier releases
+~~~~~~~~~~~~~~~~~~
+
+The `v5 archive <https://doi.org/10.6084/m9.figshare.30129355.v5>`_ remains
+available. When reproducing an older analysis, use the archive and
+checksum file from the same version.
 
 * :doc:`Analysis modes <Analysis modes>` — use **Recommended** for new
   analyses or **Paper reproduction** for the earlier counting and filtering rules.
