@@ -15,38 +15,53 @@ the interface only. Analysis also requires the tools in the Conda environment.
 psiFinder download
 ---------------------
 
-Download both files from `Figshare v5 <https://doi.org/10.6084/m9.figshare.30129355.v5>`_
+Download both files from `Figshare v6 <https://doi.org/10.6084/m9.figshare.30129355.v6>`_
 to a new directory. This archive was published on **22 December 2026**.
 
-* `psiFinder-latest-linux-x86_64.tar.gz <https://figshare.com/ndownloader/files/72903934>`_ (276,888,990 bytes)
-* `SHA256SUMS.txt <https://figshare.com/ndownloader/files/72903931>`_ (103 bytes)
+* `psiFinder-latest-linux-x86_64.tar.gz <https://figshare.com/ndownloader/files/72909436>`_ (276,887,113 bytes)
+* `SHA256SUMS.txt <https://figshare.com/ndownloader/files/72909433>`_ (103 bytes)
 
 If a direct download returns an empty file or an HTML page, open the
-Figshare v5 record in a browser and use **Download file** beside each
+Figshare v6 record in a browser and use **Download file** beside each
 filename. On WSL2, copy both files into your Linux home directory.
 
 **Archive SHA-256**
 
 .. code-block:: text
 
-   bdd5f56ee58a076f92ab5092f1d64ffcf22c1ca492fd8fa6dcff54f2e03ca4fc
+   5436b50a9d33cf14e05792619ab91958d498b3092008eb8c799f3a51e7f49ada
 
 Older builds use the same filename. Check the digest before
 :ref:`unpacking <verify-archive>`. Record the Figshare version and digest
 alongside your analysis settings.
 
+.. _release-notes-for-figshare-v5:
 .. _release-notes:
 
-Release notes for Figshare v5
+Release notes for Figshare v6
 --------------------------------
 
-Here, **v5** identifies a version of the
-`Figshare record <https://doi.org/10.6084/m9.figshare.30129355>`_.
-It includes a separate checksum file. To upgrade from the
-`v4 archive <https://doi.org/10.6084/m9.figshare.30129355.v4>`_, download both v5
-files and unpack them in an empty directory.
+**v6** is the version of the `Figshare record <https://doi.org/10.6084/m9.figshare.30129355>`_.
+The `v5 archive <https://doi.org/10.6084/m9.figshare.30129355.v5>`_ has the
+same filename. To upgrade, download both v6 files, verify the checksum
+and unpack into an empty directory. Keep your previous installation
+until you have checked your settings and results.
 
-The following features are available in the v5 archive.
+Four changes affect existing workflows.
+
+* :ref:`MIscan settings <miscan-settings>` now start at a score of 140,
+  energy of −10 kcal/mol and scaling of 4, with strict seed pairing off.
+  Review older configurations if the three numeric fields are all zero.
+* :ref:`findMotif <motif-mrna>` now waits for and verifies both mRNA
+  distribution plots for each eligible motif. If plotting fails, the
+  motif tables and completed primary figures remain available.
+* :ref:`Standalone MetaGene <metagene-output>` now prints the absolute
+  path to the results beside your input BED, including paths with spaces.
+* :ref:`Quick Start <star-preflight-log>` now records a failed STAR
+  resource check in both the main log and the index log, even when
+  STAR cannot start.
+
+**Features retained from previous releases**
 
 * :doc:`Analysis modes <Analysis modes>` — use **Recommended** for new
   analyses or **Paper reproduction** for the earlier counting and filtering rules.
@@ -195,6 +210,8 @@ online check reports missing packages. For a live test, follow the
 .. image:: /images/Configuration.png
    :align: center
    :alt: Global configuration window for checking installed dependencies
+
+.. _reference-download:
 
 Download the reference data
 ------------------------------

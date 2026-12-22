@@ -110,3 +110,27 @@ exact directory for your job, particularly if several are running.
 Keep the original reads accessible when rerunning a saved configuration.
 Use :doc:`Ψ-sites and snoRNA Interaction` for individual duplexes or
 :doc:`Ψ-sites Annotation` to trace the retained loci.
+
+.. _star-preflight-log:
+
+If the STAR index build stops before alignment
+------------------------------------------------
+
+Open the directory printed for this run, then check both logs.
+
+* ``quickstart.log`` records the workflow and the reason the job stopped.
+* ``snakemake/logs/star/star_index_hg38.log`` records the resource check
+  even if it stops the job before STAR starts. When the check only
+  issues a warning, STAR appends its output to the same log.
+
+For a new full hg38 index, plan for at least **40 GB of RAM** and
+**50 GB of free disk space**. The check stops the build if either
+the detected memory limit or available disk space is below 28 GB.
+Check the memory available to WSL or your scheduled job and the
+free space on the index volume. Increase the limiting resource and
+rerun Quick Start. A compatible existing :doc:`STAR index <Transcripts Alignment>`
+skips the build check.
+
+Use ``PSIFINDER_STAR_PREFLIGHT=warn`` only if you have verified that
+the reported limit is inaccurate. This makes the check advisory and
+does not increase the resources available to STAR.

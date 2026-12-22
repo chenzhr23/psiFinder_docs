@@ -41,6 +41,8 @@ command-line indexer and Quick Start check system memory, a visible cgroup
 memory limit and free space on the destination volume. Below the planning
 budget the program reports the available resources. A severe shortfall
 (less than 28 GB of RAM or free space) stops this build before STAR starts.
+For a Quick Start resource failure, read the diagnostic in the run log
+or `snakemake/logs/star/star_index_hg38.log` inside the run directory.
 A compatible existing Quick Start index bypasses the build check. If a
 scheduler reports an inaccurate limit, PSIFINDER_STAR_PREFLIGHT=warn
 makes this check advisory. The check cannot guarantee enough memory under
@@ -527,6 +529,13 @@ in the table as Not_scored. Training requires a class column as well.
 For findMotif, pair the site BED with the corresponding psiAnnotator
 *_add_seq_group_uniq.txt table (name, gene_feature, gene_biotype, extendSeq).
 A run with no qualifying motifs exports tables without a logo PDF.
+For each plotted motif with at least three distinct annotated mRNA
+sequences, findMotif also requests standard and normalized MetaGene plots
+in recommended mode. This step uses the downloaded hg38 FASTA and GENCODE
+v32 GTF in `snakemake/script/metagene/`. It keeps the full transcripts
+with matching exons in a temporary file. Wait for the plots to finish.
+If an mRNA plot fails, inspect the reported reference or `*_metagene.log`.
+The command reports an error and retains the motif tables and primary plots.
 Each findMotif job prepares its own temporary HOMER background under its
 output directory. Allow space for each concurrent job. If HOMER fails or
 the sequence counts or background files are invalid, the analysis stops.
@@ -842,6 +851,13 @@ XLSX tables use Python 3. Check the analysis, design, observations and
 thresholds TSV files for the settings used in each run.
 
 ### MIscan output
+
+A new MIscan dialog starts with a score threshold of 140, an energy
+threshold of -10 kcal/mol, a scaling factor of 4 and strict seed pairing
+off. Enter a different threshold for analyses that specify one. Loading a
+configuration restores its saved values, including explicit zeros. Older
+versions could save all three numbers as zero. The dialog warns about this
+combination so you can review the values before starting.
 
 Provide tab-separated BED sites with a genomic strand (`+` or `-`) in
 column 6. MIscan verifies each target against the stranded window BED

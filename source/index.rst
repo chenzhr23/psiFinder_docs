@@ -7,9 +7,9 @@ Identify candidate pseudouridine (Ψ) sites from reverse-transcription stops
 in control and treated RNA libraries. Use the desktop interface for individual
 analyses or run the human hg38 workflow from a terminal.
 
-**Linux x86_64** · `Download psiFinder <https://figshare.com/ndownloader/files/72903934>`_ ·
-`SHA256SUMS.txt <https://figshare.com/ndownloader/files/72903931>`_ ·
-`Figshare v5 <https://doi.org/10.6084/m9.figshare.30129355.v5>`_ · :ref:`Release notes <release-notes>`
+**Linux x86_64** · `Download psiFinder <https://figshare.com/ndownloader/files/72909436>`_ ·
+`SHA256SUMS.txt <https://figshare.com/ndownloader/files/72909433>`_ ·
+`Figshare v6 <https://doi.org/10.6084/m9.figshare.30129355.v6>`_ · :ref:`Release notes <release-notes>`
 
 .. container:: pathways
 

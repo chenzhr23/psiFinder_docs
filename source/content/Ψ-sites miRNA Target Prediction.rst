@@ -13,7 +13,7 @@ window. The scan alone cannot establish that modification changes binding.
 
 .. image:: /images/MIscan.png
    :align: center
-   :alt: MIscan site BED, miRNA FASTA, genome FASTA and scoring controls
+   :alt: New MIscan dialog with score 140, energy −10, scaling 4 and strict seed pairing off
 
 .. _miranda-core-algorithm-parameters:
 
@@ -25,15 +25,37 @@ Use a tab-separated BED with at least six columns. Field 6 must be
 genome. For a one-base site, adding ten bases on each side gives a
 21-base window. The sequence is extracted in the target's orientation.
 
-The following example uses the bundled human miRNAs. The last four
-arguments set score threshold, energy threshold, scaling factor and
-strict 5′ seed pairing.
+.. _miscan-settings:
+
+Check the scoring settings
+-----------------------------
+
+A new window starts with a **score threshold of 140**, an **energy
+threshold of −10 kcal/mol** and a **scaling parameter of 4**. By default,
+**Demand strict 5′ seed pairing** is unchecked.
+
+.. warning::
+
+   Loading a configuration restores its saved values. Older versions
+   could save all three numbers as zero. If MIscan warns about this
+   combination, check the values before clicking **START**. The warning
+   leaves them unchanged. To use the current defaults, enter ``140``,
+   ``-10`` and ``4`` and clear the strict pairing checkbox. Rerun any
+   scans that used unintended settings.
+
+To match the new window, set ``sites`` to your BED path and run the
+following command from the installation directory. It uses the bundled
+human miRNAs. The last four arguments specify score, energy, scaling
+and strict seed pairing, in that order.
 
 .. code-block:: bash
 
    genome="$PWD/snakemake/genome/hg38.fa"
    bash script/shell/MIscan.sh "$sites" script/data/human_mirna.fa \
-       "$genome" 130 -10 4 false
+       "$genome" 140 -10 4 false
+
+If your analysis specifies a score of 130, replace ``140`` with ``130``.
+Use ``true`` for strict pairing. Record all four settings when comparing runs.
 
 Interpret the 11-column result
 ---------------------------------
@@ -54,6 +76,9 @@ field order.
 * **Column 11** (``scan_index``) preserves the numeric scan order that
   miRanda 3.3a labels Strand in the raw output. Reordering targets can
   change this index. Use identifiers and coordinates to compare runs.
+
+The example table below includes scores as low as 130. A new scan
+with the default score threshold of 140 will exclude those lower scores.
 
 .. image:: /images/MIscan_results.png
    :align: center

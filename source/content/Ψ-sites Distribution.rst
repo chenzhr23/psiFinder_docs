@@ -37,8 +37,21 @@ without a mode opens with this setting.
 Use ``-M historical`` for the earlier rules. Quick Start forwards its
 ``analysis_mode`` setting to the distribution step.
 
+.. _metagene-output:
+
 Inspect the distribution
 ---------------------------
+
+For a standalone run, read the absolute directory printed after
+``metagene result in``. The files are beside the input BED, even if you
+supplied a relative path. For example, ``"my run/sites.bed"`` produces
+``sites_metagene_pseudoU_standard.pdf`` in ``my run/``. Quote paths
+containing spaces when running from a terminal.
+
+For :doc:`Quick Start <snakemake pipline>`, look under
+``snakemake/output/sites_annotation/`` in the job directory and open your
+comparison folder. For :ref:`findMotif profiles <motif-mrna>`, look in the
+motif output directory.
 
 * ``*_metagene.txt`` contains intermediate annotations. Recommended mode
   adds ``strand``, ``gene_id``, ``transcript_length`` and ``feature``.

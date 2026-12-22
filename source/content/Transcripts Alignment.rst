@@ -33,7 +33,8 @@ For a new full hg38 index, allow at least **40 GB of RAM** and **50 GB
 of free disk** for the index. The preflight check considers available
 memory limits and destination space. A severe shortfall below 28 GB
 of memory or free space stops the build before STAR starts. Check WSL
-or scheduler limits as well as host resources.
+or scheduler limits as well as host resources. For a Quick Start run,
+see :ref:`the two STAR diagnostic logs <star-preflight-log>`.
 
 The indexer adapts ``genomeSAindexNbases`` to the reference length, up to
 14 for full hg38. A compatible Quick Start index can be reused. Avoid
