@@ -77,6 +77,16 @@ sequences with recognized classes. Its denominator can therefore differ
 from the number of exported pairs. If no recognized targets are available,
 the log explains why the chart was skipped.
 
+In :ref:`Quick Start <quick-previews>`, the **psiACAscan results** window
+previews ``*_pseudoU.txt`` before the high-confidence filter. Scroll across
+to see additional columns or copy the path beside **Close**. Check
+``*_pair_counts.tsv`` for the high-confidence count.
+
+When there are annotated sites but no snoRNA predictions, acknowledge
+**0 snoRNA-target predictions** to continue to the PUSscan results.
+A run with :ref:`no annotated sites <quick-empty>` instead gives one
+completion message for the whole run.
+
 The high-confidence TXT export flattens internal line breaks and tabs.
 Use the raw OUT or CSV for duplex viewing. A successful rerun with the
 same prefix replaces earlier outputs and removes obsolete optional plots.

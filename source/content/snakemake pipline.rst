@@ -42,22 +42,75 @@ and refer to different data. FASTA placeholder quality scores are never trimmed.
 Run from the desktop
 -----------------------
 
+Open :menuselection:`Tools --> Quick start`. To reuse a saved YAML file,
+click **CONFIG** and check the loaded paths, sample names and analysis
+mode. For a new configuration, follow the steps below.
+
 #. Choose **Mammal**, **Homo_sapiens** and **hg38**. Browse to the two files.
    Use short distinct sample names such as ``A1`` and ``A2``.
 #. Enable barcode removal only for ends with a barcode. Enter base counts
    for barcodes and sequences for adapters. Skip trimming already performed.
 #. Select the steps you need. Choose :doc:`the analysis mode <Analysis modes>` before changing
-   thresholds. **Distribution** runs MetaGene. **Targets** runs both
+   thresholds. **Ψ-sites Distribution** runs MetaGene. **Ψ-sites Targets** runs both
    psiACAscan and PUSscan.
 #. For annotation, distribution or target prediction, select exactly one
    of **SVM**, **ANN** or **User-defined**. Only User-defined uses the six
    filter thresholds in this panel.
-#. Click **START** once. Keep the run directory shown in the completion
-   message. Use **CONFIG** to load an earlier YAML file.
+#. Click **START** once to submit the job.
 
 .. image:: /images/Quick_start.png
    :align: center
    :alt: Quick Start with one input file, one treated file and the analysis mode selector
+
+.. _quick-submit:
+
+Submit one job at a time
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In Figshare v8, **START** stays disabled in the submitting window while
+psiFinder checks the inputs, runs Snakemake and displays the results.
+Rapid clicks during this time do not queue another run. Close the result
+windows and dismiss the final message before submitting another job.
+
+If a check fails, dismiss the message and correct the inputs in the same
+window. For example, choose two different files if both fields point to
+the same reads. Check the required fields if **START** remains disabled.
+A new submission creates a new run directory.
+
+.. _quick-previews:
+
+Review the result windows
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When **Ψ-sites Annotation** and **Ψ-sites Targets** are selected and sites
+are annotated, the results appear in the order below. Click **Close** in
+each window to see the next result. Check the comparison in the title,
+for example ``A1_versus_A2``, before copying a path.
+
+* :doc:`psiAnnotator <Ψ-sites Annotation>` shows ``*_anno_stopRatioFC.txt``.
+* :doc:`psiACAscan <Ψ-sites snoRNA Target Prediction>` shows ``*_pseudoU.txt``.
+  If the scan finds no snoRNA pairs, acknowledge the message to continue
+  to PUSscan.
+* :doc:`PUSscan <Ψ-sites PUS Target Prediction>` shows the enzyme predictions
+  in ``overall_multinomialnb_model_prediction.txt``.
+
+The read-only preview fits the available desktop and initially shows up
+to 200 lines including the header. Scroll sideways for more columns.
+Scrolling near the bottom loads the next 200 lines. To open the full
+table, click the path beside **Close**, press :kbd:`Ctrl+A` and
+:kbd:`Ctrl+C`, then paste the path into your file manager. Closing a
+preview leaves the output on disk.
+
+.. figure:: /images/Quick_start_PUSscan.png
+   :align: center
+   :alt: PUSscan result window with two scrollbars, a selectable file path and a Close button
+
+   PUSscan on a 640 × 480 desktop. The horizontal scrollbar reveals
+   columns beyond the right edge of the table.
+
+Use the **Run directory** link in the completion message to locate the
+files for this comparison. Record the path before closing the message.
+If no sites were annotated, see :ref:`quick-empty`.
 
 Run from a terminal
 ----------------------
@@ -115,6 +168,16 @@ Use :doc:`Ψ-sites and snoRNA Interaction` for individual duplexes or
 
 A completed run with no annotated sites
 -------------------------------------------
+
+When the desktop reports **Quick Start completed with 0 annotated sites.**,
+use **Run directory** to inspect the output. This single message replaces
+the empty annotation, snoRNA and PUS previews.
+
+.. figure:: /images/Quick_start_no_sites.png
+   :align: center
+   :alt: Quick Start reports zero annotated sites and links to the run directory
+
+   A completed run with no annotated sites. The link opens this run's folder.
 
 In the run directory, open ``manifest.json``. If ``state`` is ``complete`` and
 ``annotation_status`` is ``NO_RESULTS``, the workflow finished with no

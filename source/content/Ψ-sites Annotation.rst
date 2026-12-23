@@ -53,8 +53,17 @@ strand and feature overlaps. Use a fresh output directory so that an old
 plot cannot be mistaken for a new result. For pipeline runs, check the
 :ref:`Quick Start manifest <quick-empty>`.
 
+For a run with no annotated sites, Quick Start skips the empty previews.
+Follow **Run directory** in the completion message and look under
+``snakemake/output/sites_annotation/`` for the comparison folder and
+tables with column headers.
+
 Choose the output for your next step
 ---------------------------------------
+
+In :ref:`Quick Start <quick-previews>`, **psiAnnotator results** shows
+``*_anno_stopRatioFC.txt`` for the current comparison. Scroll within the
+window or copy the file path beside **Close** to open the full table.
 
 .. list-table::
    :header-rows: 1

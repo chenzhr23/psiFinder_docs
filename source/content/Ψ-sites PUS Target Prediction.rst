@@ -12,6 +12,13 @@ experimental enzyme–substrate assignment.
    :align: center
    :alt: PUSscan model training and prediction controls
 
+In :ref:`Quick Start <quick-previews>`, select **Ψ-sites Targets** to run both
+target predictors. The **PUSscan results** window shows enzyme predictions
+for the named comparison. Copy the path beside **Close** to open the full
+``overall_multinomialnb_model_prediction.txt`` table. A scan with zero
+snoRNA pairs can still produce PUS predictions. If there are
+:ref:`no annotated sites <quick-empty>`, Quick Start skips both previews.
+
 .. _pus-windows:
 
 Prepare a sequence table

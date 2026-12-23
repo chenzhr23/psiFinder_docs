@@ -15,14 +15,14 @@ the interface only. Analysis also requires the tools in the Conda environment.
 psiFinder download
 ---------------------
 
-Download both files from `Figshare v7 <https://doi.org/10.6084/m9.figshare.30129355.v7>`_
-to a new directory. This archive was published on **22 December 2026**.
+Download both files from `Figshare v8 <https://doi.org/10.6084/m9.figshare.30129355.v8>`_
+to a new directory. This archive was published on **23 December 2026**.
 
-* `psiFinder-latest-linux-x86_64.tar.gz <https://figshare.com/ndownloader/files/72913774>`_ (276,886,079 bytes)
-* `SHA256SUMS.txt <https://figshare.com/ndownloader/files/72913771>`_ (103 bytes)
+* `psiFinder-latest-linux-x86_64.tar.gz <https://figshare.com/ndownloader/files/72935365>`_ (276,884,890 bytes)
+* `SHA256SUMS.txt <https://figshare.com/ndownloader/files/72935362>`_ (103 bytes)
 
 If a download returns an empty file (for example, HTTP 202 with zero
-bytes) or an HTML page, open the Figshare v7 record in a browser. Use
+bytes) or an HTML page, open the Figshare v8 record in a browser. Use
 **Download file** beside each filename and check both sizes above. If
 your browser adds a number to either filename, restore the names shown
 above in a new directory. On WSL2, copy both files into your Linux home
@@ -32,7 +32,7 @@ directory.
 
 .. code-block:: text
 
-   4af080a2e9bfeb5e5b2f90475702b15f35072595603929b3953a56dcf61377fc
+   8ae567208a86a227bd4676e5cedf51303ea83332977c4f6b8cb6e05f80070042
 
 Older builds use the same filename. Check the digest before
 :ref:`unpacking <verify-archive>`. Record the Figshare version and digest
@@ -40,16 +40,37 @@ alongside your analysis settings.
 
 .. _release-notes:
 
-Release notes for Figshare v7
+Release notes for Figshare v8
 --------------------------------
 
-**v7** is the version of the `Figshare record <https://doi.org/10.6084/m9.figshare.30129355>`_.
-The archive filename still contains ``latest``. Download both v7 files,
+**v8** is the version of the `Figshare record <https://doi.org/10.6084/m9.figshare.30129355>`_.
+The archive filename still contains ``latest``. Download both v8 files,
 verify the checksum and unpack into an empty directory. Keep your old
 installation until you have checked your settings and results.
 
+Changes in v8
+~~~~~~~~~~~~~~~~
+
+This update changes the desktop interface. The analysis scripts, models
+and bundled reference files are unchanged from v7.
+
+#. :ref:`Quick Start <quick-submit>` disables **START** during submission,
+   analysis and result review. Rapid clicks in the same window start one
+   job. Correct invalid inputs and retry in that window.
+#. :ref:`Result previews <quick-previews>` for psiAnnotator, psiACAscan
+   and PUSscan fit the available screen. Scroll inside the table and copy
+   the file path beside **Close** to open the full result.
+#. :ref:`Runs with no annotated sites <quick-empty>` show a single
+   completion message with a link to the run directory. For runs with
+   results, the enzyme prediction window now carries the **PUSscan** title.
+
+.. _release-notes-for-figshare-v7:
+
 Changes in v7
 ~~~~~~~~~~~~~~~~
+
+The `v7 archive <https://doi.org/10.6084/m9.figshare.30129355.v7>`_ introduced
+the following changes, all retained in v8.
 
 #. :ref:`SVM training <svm-tuning>` saves a tuning table and uses a
    two-dimensional plot if all cross-validation errors are equal.
@@ -73,7 +94,7 @@ Changes in Figshare v6
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The `v6 archive <https://doi.org/10.6084/m9.figshare.30129355.v6>`_ introduced
-the following changes, all retained in v7.
+the following changes, all retained in v8.
 
 * :ref:`MIscan settings <miscan-settings>` start at a score of 140,
   energy of −10 kcal/mol and scaling of 4, with strict seed pairing off.
