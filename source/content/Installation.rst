@@ -21,12 +21,23 @@ to a new directory. This archive was published on **23 December 2026**.
 * `psiFinder-latest-linux-x86_64.tar.gz <https://figshare.com/ndownloader/files/72935365>`_ (276,884,890 bytes)
 * `SHA256SUMS.txt <https://figshare.com/ndownloader/files/72935362>`_ (103 bytes)
 
-If a download returns an empty file (for example, HTTP 202 with zero
-bytes) or an HTML page, open the Figshare v8 record in a browser. Use
-**Download file** beside each filename and check both sizes above. If
-your browser adds a number to either filename, restore the names shown
-above in a new directory. On WSL2, copy both files into your Linux home
-directory.
+For a terminal download on Linux or WSL2, open an empty directory in
+your Linux home folder. Use Figshare's direct file URLs with ``curl``.
+
+.. code-block:: bash
+
+   curl -fL --retry 3 -o SHA256SUMS.txt \
+       https://ndownloader.figshare.com/files/72935362 &&
+   curl -fL --retry 3 -o psiFinder-latest-linux-x86_64.tar.gz \
+       https://ndownloader.figshare.com/files/72935365 &&
+   sha256sum -c SHA256SUMS.txt
+
+Expect ``psiFinder-latest-linux-x86_64.tar.gz: OK``. If you get an empty
+file (for example, HTTP 202 with zero bytes), an HTML page or a checksum
+error, stop before unpacking. Open the Figshare v8 record in a browser
+and choose **Download file** beside each filename. Restore the exact names
+shown above if your browser adds a number. On WSL2, copy both files into
+the same Linux directory and :ref:`verify the archive <verify-archive>`.
 
 **Archive SHA-256**
 
