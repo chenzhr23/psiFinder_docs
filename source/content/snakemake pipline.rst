@@ -67,7 +67,7 @@ mode. For a new configuration, follow the steps below.
 Submit one job at a time
 ~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In Figshare v8, **START** stays disabled in the submitting window while
+**START** stays disabled in the submitting window while
 psiFinder checks the inputs, runs Snakemake and displays the results.
 Rapid clicks during this time do not queue another run. Close the result
 windows and dismiss the final message before submitting another job.
@@ -96,9 +96,11 @@ for example ``A1_versus_A2``, before copying a path.
 
 The read-only preview fits the available desktop and initially shows up
 to 200 lines including the header. Scroll sideways for more columns.
-Scrolling near the bottom loads the next 200 lines. To open the full
-table, click the path beside **Close**, press :kbd:`Ctrl+A` and
-:kbd:`Ctrl+C`, then paste the path into your file manager. Closing a
+Scrolling near the bottom loads the next 200 lines. In the table,
+:kbd:`Ctrl+A` selects only the rows already loaded. For files up to
+16 MiB, use :kbd:`Ctrl+End` to load the remaining rows or **Copy full
+table** (:kbd:`Alt+T`) to copy the file. For larger files, select the path
+beside **Close** and open the file outside the preview. Closing the
 preview leaves the output on disk.
 
 .. figure:: /images/Quick_start_PUSscan.png
@@ -108,8 +110,11 @@ preview leaves the output on disk.
    PUSscan on a 640 × 480 desktop. The horizontal scrollbar reveals
    columns beyond the right edge of the table.
 
-Use the **Run directory** link in the completion message to locate the
-files for this comparison. Record the path before closing the message.
+In the completion window, choose **Copy path** (:kbd:`Alt+C`) to save
+the run location or **Open folder** (:kbd:`Alt+O`) to open it. If the
+desktop has no folder handler, paste the copied path into your file
+manager or use ``cd "full path"`` in a terminal.
+
 If no sites were annotated, see :ref:`quick-empty`.
 
 Run from a terminal
@@ -160,6 +165,12 @@ exact directory for your job, particularly if several are running.
   ``overall_multinomialnb_model_prediction.txt``. A completed scan can
   legitimately report zero snoRNA interactions.
 
+If Snakemake detects clock skew that makes an output older than its
+inputs, Quick Start saves ``quickstart.clock-1.log``, waits three seconds,
+rechecks input hashes and retries once in the same run directory.
+Inspect ``quickstart.log`` and ``manifest.json``. If the error persists,
+synchronize the host and WSL clocks before starting a new job.
+
 Keep the original reads accessible when rerunning a saved configuration.
 Use :doc:`Ψ-sites and snoRNA Interaction` for individual duplexes or
 :doc:`Ψ-sites Annotation` to trace the retained loci.
@@ -177,7 +188,7 @@ the empty annotation, snoRNA and PUS previews.
    :align: center
    :alt: Quick Start reports zero annotated sites and links to the run directory
 
-   A completed run with no annotated sites. The link opens this run's folder.
+   A completed run with no annotated sites. Use the run directory to locate the files.
 
 In the run directory, open ``manifest.json``. If ``state`` is ``complete`` and
 ``annotation_status`` is ``NO_RESULTS``, the workflow finished with no
@@ -206,13 +217,11 @@ Open the directory printed for this run, then check both logs.
   even if it stops the job before STAR starts. When the check only
   issues a warning, STAR appends its output to the same log.
 
-For a new full hg38 index, plan for at least **40 GB of RAM** and
-**50 GB of free disk space**. The check stops the build if either
-the detected memory limit or available disk space is below 28 GB.
-Check the memory available to WSL or your scheduled job and the
-free space on the index volume. Increase the limiting resource and
-rerun Quick Start. A compatible existing :doc:`STAR index <Transcripts Alignment>`
-skips the build check.
+Compare the reported mode with the :ref:`hg38 index requirements <star-modes>`.
+In automatic mode, a memory limit below 28 GB selects a compact build.
+Check the available RAM, free swap and free space in Linux and on the
+WSL host. Correct any shortfall before restarting. A compatible existing
+index skips the build check.
 
 Use ``PSIFINDER_STAR_PREFLIGHT=warn`` only if you have verified that
 the reported limit is inaccurate. This makes the check advisory and

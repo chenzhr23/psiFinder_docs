@@ -55,6 +55,16 @@ directories before running the standalone tools. Use a consistent mode
 throughout each analysis. Annotation, transcript analysis and scanning
 write alongside the input, so rerunning a prefix can replace earlier outputs.
 
+Transcript checks in v1.0.0
+-------------------------------
+
+MetaGene and CodonPre check that transcript length and the six segment
+endpoints are positive integers in both modes. A gene name starting with
+``NA``, such as ``NASP``, is retained when its intervals are complete.
+Regenerate distance and codon tables to include these sites. This fix
+can affect older **Paper reproduction** results even when the transcript
+selection rule is the same.
+
 Read the right count
 -----------------------
 

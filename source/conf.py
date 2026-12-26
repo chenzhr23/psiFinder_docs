@@ -2,7 +2,9 @@
 project = 'psiFinder'
 copyright = '2022–2026, chenzhr23'
 author = 'chenzhr23'
-html_title = 'psiFinder documentation'
+version = '1.0'
+release = '1.0.0'
+html_title = 'psiFinder v1.0.0 documentation'
 html_short_title = 'psiFinder guide'
 html_theme = 'basic'
 html_theme_options = {'globaltoc_maxdepth': 1}

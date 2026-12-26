@@ -13,7 +13,8 @@ Report a problem
 
 For questions and feedback, contact **Zhirong Chen** at
 `chenzhr23@gzucm.edu.cn <mailto:chenzhr23@gzucm.edu.cn>`_.
-Include the archive checksum, Linux distribution, relevant tool and
+Include the :ref:`software version <product-version>`, archive checksum,
+Linux distribution, relevant tool and
 analysis mode, and a short description of the steps that triggered the
 problem. For launch issues, include the output of ``./psiFinder --runtime-check``
 and ``./psiFinder --display-check``.

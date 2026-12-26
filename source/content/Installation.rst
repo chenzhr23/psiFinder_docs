@@ -15,11 +15,11 @@ the interface only. Analysis also requires the tools in the Conda environment.
 psiFinder download
 ---------------------
 
-Download both files from `Figshare v8 <https://doi.org/10.6084/m9.figshare.30129355.v8>`_
-to a new directory. This archive was published on **23 December 2026**.
+Download both **psiFinder v1.0.0** files from `Figshare v9 <https://doi.org/10.6084/m9.figshare.30129355.v9>`_
+to a new directory. The software release date is **26 December 2026**.
 
-* `psiFinder-latest-linux-x86_64.tar.gz <https://figshare.com/ndownloader/files/72935365>`_ (276,884,890 bytes)
-* `SHA256SUMS.txt <https://figshare.com/ndownloader/files/72935362>`_ (103 bytes)
+* `psiFinder-latest-linux-x86_64.tar.gz <https://ndownloader.figshare.com/files/73037485>`_ (281,274,142 bytes)
+* `SHA256SUMS.txt <https://ndownloader.figshare.com/files/73037482>`_ (103 bytes)
 
 For a terminal download on Linux or WSL2, open an empty directory in
 your Linux home folder. Use Figshare's direct file URLs with ``curl``.
@@ -27,14 +27,14 @@ your Linux home folder. Use Figshare's direct file URLs with ``curl``.
 .. code-block:: bash
 
    curl -fL --retry 3 -o SHA256SUMS.txt \
-       https://ndownloader.figshare.com/files/72935362 &&
+       https://ndownloader.figshare.com/files/73037482 &&
    curl -fL --retry 3 -o psiFinder-latest-linux-x86_64.tar.gz \
-       https://ndownloader.figshare.com/files/72935365 &&
+       https://ndownloader.figshare.com/files/73037485 &&
    sha256sum -c SHA256SUMS.txt
 
 Expect ``psiFinder-latest-linux-x86_64.tar.gz: OK``. If you get an empty
 file (for example, HTTP 202 with zero bytes), an HTML page or a checksum
-error, stop before unpacking. Open the Figshare v8 record in a browser
+error, stop before unpacking. Open the Figshare v9 record in a browser
 and choose **Download file** beside each filename. Restore the exact names
 shown above if your browser adds a number. On WSL2, copy both files into
 the same Linux directory and :ref:`verify the archive <verify-archive>`.
@@ -43,7 +43,7 @@ the same Linux directory and :ref:`verify the archive <verify-archive>`.
 
 .. code-block:: text
 
-   8ae567208a86a227bd4676e5cedf51303ea83332977c4f6b8cb6e05f80070042
+   85a15616b3cddfbb6477abc2e47ce2d5d342519ee4d4e78684fed2f03e58e775
 
 Older builds use the same filename. Check the digest before
 :ref:`unpacking <verify-archive>`. Record the Figshare version and digest
@@ -51,19 +51,40 @@ alongside your analysis settings.
 
 .. _release-notes:
 
-Release notes for Figshare v8
---------------------------------
+Release notes for psiFinder v1.0.0
+--------------------------------------
 
-**v8** is the version of the `Figshare record <https://doi.org/10.6084/m9.figshare.30129355>`_.
-The archive filename still contains ``latest``. Download both v8 files,
-verify the checksum and unpack into an empty directory. Keep your old
-installation until you have checked your settings and results.
+**v1.0.0** identifies the software. **Figshare v9** identifies this
+archived upload. Keep the versioned DOI, archive checksum, analysis mode
+and reference versions with your results. An existing installation can
+contain local results or settings. Back them up before upgrading.
+
+* :ref:`Check the installed version <product-version>` without a display,
+  or open **Help → About**. **About Qt** identifies the Qt library.
+* The :ref:`hg38 indexer <star-modes>` offers standard and compact builds.
+  The annotation report lists matched, renamed and excluded sequences.
+* :ref:`Quick Start <quick-previews>` distinguishes loaded rows from the
+  full table. Copy the run path even without a desktop file manager.
+* :ref:`pseUfun <enrichment-engines>` offers g:Profiler and KEGG-only
+  analysis. Record the method, database release when available and query date.
+* :ref:`rtsTracks <tracks-region>` aligns bases and highlighted positions
+  and separates stop ratios from RPM. :ref:`findMotif <motif-counts>`
+  reports scanner counts separately from observed sequence counts.
+* :doc:`Analysis modes` explains how the transcript checks affect
+  MetaGene and CodonPre, including runs in Paper reproduction mode.
+
+:download:`Download CHANGELOG.md </examples/CHANGELOG.md>` and
+:download:`INSTALL.md </examples/INSTALL.md>` from this release.
+Keep both files together when reading the installation guide offline.
+
+.. _release-notes-for-figshare-v8:
 
 Changes in v8
 ~~~~~~~~~~~~~~~~
 
-This update changes the desktop interface. The analysis scripts, models
-and bundled reference files are unchanged from v7.
+The `v8 archive <https://doi.org/10.6084/m9.figshare.30129355.v8>`_
+updated the desktop interface and retained the v7 analysis scripts,
+models and bundled reference files.
 
 #. :ref:`Quick Start <quick-submit>` disables **START** during submission,
    analysis and result review. Rapid clicks in the same window start one
@@ -81,7 +102,7 @@ Changes in v7
 ~~~~~~~~~~~~~~~~
 
 The `v7 archive <https://doi.org/10.6084/m9.figshare.30129355.v7>`_ introduced
-the following changes, all retained in v8.
+the following changes.
 
 #. :ref:`SVM training <svm-tuning>` saves a tuning table and uses a
    two-dimensional plot if all cross-validation errors are equal.
@@ -105,7 +126,7 @@ Changes in Figshare v6
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The `v6 archive <https://doi.org/10.6084/m9.figshare.30129355.v6>`_ introduced
-the following changes, all retained in v8.
+the following changes.
 
 * :ref:`MIscan settings <miscan-settings>` start at a score of 140,
   energy of −10 kcal/mol and scaling of 4, with strict seed pairing off.
@@ -149,8 +170,10 @@ Requirements
 * **Storage** — about 1.1 GB unpacked, about 6 GB with the hg38 reference
   files. Allow at least 15 GB more for the analysis environment and cache,
   plus space for reads, intermediate files and results.
-* **Full hg38 STAR index** — plan for at least 40 GB of RAM and 50 GB of
-  additional free disk. An existing compatible index can save a rebuild.
+* **Full hg38 STAR index** — plan for 40 GB RAM and 50 GB free disk
+  in standard mode. Compact mode has lower requirements. Check the
+  :ref:`mode-specific limits <star-modes>` before starting a full build.
+
 * **Network** — required for downloading dependencies and references.
   Online enrichment also contacts external services.
 
@@ -188,6 +211,23 @@ both files again from the same Figshare version before continuing.
    sha256sum -c SHA256SUMS.txt &&
        tar -xzf psiFinder-latest-linux-x86_64.tar.gz &&
        cd psiFinder-latest
+
+.. _product-version:
+
+Identify the software version
+--------------------------------
+
+From the unpacked directory, run the following command.
+
+.. code-block:: bash
+
+   ./psiFinder --version
+
+Expect ``psiFinder v1.0.0``. The short form ``./psiFinder -v`` works too.
+After installation use ``psiFinder -v`` if the launcher is on your PATH.
+These commands work without a display. Check the graphical runtime with
+``./psiFinder --runtime-check`` and the display with ``./psiFinder --display-check``.
+In the desktop application use **Help → About** for the product version.
 
 Install
 ----------
@@ -272,6 +312,13 @@ submitting genes. A local pass permits local work even when the optional
 online check reports missing packages. For a live test, follow the
 :doc:`pseUfun example <Ψ-sites Functional Enrichment>`.
 
+For a temporary download failure, either install command can retry after
+3 and 6 seconds. Review each package plan. For a failed annotation download
+during ``--install-online``, check that Conda completed rollback before
+retrying. If downloads still fail, check the network, CA certificates
+and mirror. Resolve disk, checksum or rollback errors first. Keep TLS
+verification enabled. Repeat ``--install-online`` and then ``--check``.
+
 .. image:: /images/Configuration.png
    :align: center
    :alt: Global configuration window for checking installed dependencies
@@ -308,7 +355,10 @@ back to a single connection. For a restrictive network, try the following.
 
    PSIFINDER_DOWNLOAD_JOBS=1 bash script/shell/download_reference_data.sh
 
-The setting accepts 1 to 12. If your institution maintains a mirror,
+The setting accepts 1 to 12. GENCODE uses a single resumable transfer
+by default. A serial download can make up to ten attempts. Check the
+reported byte offset when resuming. If the server refuses to resume,
+the downloader starts a separate transfer. If your institution maintains a mirror,
 set ``PSIFINDER_DATA_BASEURL`` to its base URL. Keep TLS certificate
 verification enabled. Check the system clock, CA certificates and proxy
 configuration if a certificate error persists.
@@ -389,6 +439,19 @@ Keep the entire installation directory intact.
 On WSL2, verify that GUI applications can open in this session.
 If X11 works but GLX is unavailable, consult the launcher diagnostics
 in ``./psiFinder --launcher-help`` before changing any graphics settings.
+
+**The display check times out.** A timeout leaves display availability
+unknown. After 12 seconds the launcher can try ``xdpyinfo`` for up to
+8 seconds. Without a confirmed X connection it retries Qt for up to
+60 seconds. For a slow host, try the following from the same session.
+
+.. code-block:: bash
+
+   PSIFINDER_DISPLAY_TIMEOUT=90 ./psiFinder --display-check
+   PSIFINDER_DISPLAY_TIMEOUT=90 ./psiFinder
+
+The setting accepts 1 to 300 whole seconds per attempt. An explicit
+authorization error requires a valid X login.
 
 .. _the-interface-starts-but-a-script-reports-missing-tools:
 .. _the-interface-starts-but-buttons-cannot-find-the-scripts:

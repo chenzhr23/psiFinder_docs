@@ -41,15 +41,38 @@ match your region.
    bash script/shell/stoprate_plot_psiFinder.sh \
        "$region_bed" "$genome" "$treated_bam" "$control_bam" "$out/track" 33
 
-When plotting precomputed site measurements, use a 39-column psiFinder
-evidence BED, optionally with a final label. A BED6 feature reference
-alone lacks the read counts and stop metrics. The absolute-coordinate
-example below shows the argument order for a region on chromosome 21.
+Relative and genomic positions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Enter the highlight in **Position (1-based)** on the **Relative
+position** tab. For a 1-based genomic base G in a BED interval, use
+``G - start`` on the plus strand or ``end - G + 1`` on the minus strand.
+For BAM input, base 8,209,664 in the interval above is position **33**.
+For a site BED with precomputed evidence the plot adds 15 bases on each
+side. The default **16** centres a one-base site in the resulting 31 bases.
+
+Use a 39-column psiFinder evidence BED for ``sites``. An optional 40th
+label is ignored in the calculations. The following examples refer to
+the same genomic base. The final argument in the absolute command is
+a genomic coordinate.
 
 .. code-block:: bash
 
+   printf 'chr21\t8209663\t8209664\tSSU34\t0\t+\n' > "$out/site.bed"
+   bash script/shell/stoprate_plot_bedtools.sh "$out/site.bed" "$sites" "$out/bed" 16
    bash script/shell/stoprate_plot_abs.sh chr21 8209631 8211499 + \
-       "$sites" "$out" region 8209749
+       "$sites" "$out" region 8209664
+
+Each relative command writes four tables in transcript order. On the
+minus strand the first base is the higher genomic coordinate, shown on
+the right. The dotted line and the sequence marker **Y**, when present,
+identify the same base. **N** denotes an unknown base. Positions without
+an evidence row have zero profile values and ``NA`` in ``extendSeq``.
+
+**Stop ratio** uses columns 31 and 32. **Stop RPM** uses columns 15 and
+20. Pre-stop and post-stop panels show fold changes. In the interface,
+wait for the result dialog and dismiss it to return focus to the start
+button.
 
 Venn diagram
 ---------------

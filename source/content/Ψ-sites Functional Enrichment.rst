@@ -16,11 +16,27 @@ Before submitting
 --------------------
 
 Complete :ref:`online-setup` with the analysis environment active. The
-dependency check does not send a query. The actual analysis sends the
-set name, organism and unique gene identifiers to g:Profiler over HTTPS.
-Numeric values remain local. The application requests pathway files
-from KEGG using pathway IDs. Only submit data you can share with these
-services.
+dependency check sends no genes. Use a separate, writable Linux directory
+that supports hard links for each job. Keep species, engines and batches
+separate. Wait for an active job to finish. If an interrupted job leaves
+a lock, start the next analysis in a fresh directory.
+
+.. _enrichment-engines:
+
+Choose the enrichment method
+-------------------------------
+
+**g:Profiler** is the default. Leave **KEGG only** unchecked. The request
+sends the set name, organism and unique identifiers to g:Profiler over
+HTTPS. Quantitative values remain local. KEGG diagram requests use
+pathway IDs. Submit only data you may share with the service.
+
+**KEGG only (online, BH)** (:kbd:`Alt+K`) retrieves the pathway catalogue
+and gene links from KEGG and calculates enrichment locally. Only species
+or pathway identifiers go to KEGG. Set names, gene lists and values stay
+local. This method provides no GO or Reactome results. psiFinder never
+switches methods automatically. Record the engine, database release
+when available, correction and query date.
 
 Choose **hsapiens** for human or **mmusculus** for mouse. For colouring,
 use exact gene symbols for the selected species, Entrez Gene IDs or
@@ -34,7 +50,8 @@ Try a human gene set
 
    <span id="input"></span>
 
-#. Select **hsapiens** and enter ``Guide`` as the set name.
+#. For the default example, leave **KEGG only** unchecked.
+   Select **hsapiens** and enter ``Guide`` as the set name.
 #. Paste the eight illustrative rows below. The values are examples,
    not experimental measurements.
 #. Select a **new writable output directory**. To add another set, use
@@ -69,15 +86,39 @@ The ``-f`` argument contains the filename inside that directory.
 
 For multiple sets, place each text file in the new directory and give
 the filenames in order, for example ``-f Guide.txt,Splice.txt``.
-Use one organism per job. In a validation run with the eight rows above,
-the human query returned 123 significant terms and two diagrams,
-``hsa03010`` and ``hsa05171``. Service and annotation updates can change
-the counts. Use the current status table to judge completion.
+Use one organism per job. Online results can change as databases are
+updated. Read the status table for the current run.
+
+Run a separate KEGG-only analysis
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use a second directory even for the same example. Keep the g:Profiler
+outputs for comparison.
+
+.. code-block:: bash
+
+   cd "$HOME/.local/opt/psiFinder"
+   kegg_out=$(mktemp -d "$HOME/pseUfun-KEGG.XXXXXXXX")
+   printf '%s\n' "$kegg_out"
+   cp "$HOME/Downloads/Guide.txt" "$kegg_out/Guide.txt"
+   Rscript script/r/pseUfun.r -s hsapiens -f Guide.txt -o "$kegg_out" --engine kegg
+   cat "$kegg_out/Guide_pseUfun_status.csv"
+
+The background is the set of unique genes linked to at least one KEGG
+pathway for the species. Check ``*_KEGG_ORA_ids.csv`` for exclusions.
+The test uses exact, unique Entrez mappings in that background and the
+upper tail of the hypergeometric distribution. Benjamini–Hochberg
+correction covers all linked pathways for each set, including zero hits.
+
+* ``*_KEGG_ORA_all.csv`` lists all tested pathways. ``raw_p`` is unadjusted
+  and ``p_value`` contains the adjusted value.
+* ``*_KEGG_ORA.csv`` lists pathways with adjusted P ≤ 0.05.
+* ``*_KEGG_ORA_sources.csv`` records source URLs, timestamps, versions and hashes.
 
 Read the output
 ------------------
 
-g:Profiler uses the annotated background and g:SCS correction with
+For the default method, g:Profiler uses the annotated background and g:SCS correction with
 a 0.05 threshold. Start with ``*_gprofiler.csv``. Compare the term ID,
 source, corrected P value and intersection with the submitted list.
 GO and Reactome panels appear only for significant terms from those sources.
@@ -98,7 +139,7 @@ Check each set before interpreting a result
 ----------------------------------------------
 
 Open ``*_pseUfun_status.csv``. Read the row for **each group** and compare
-``terms``, ``pathways``, ``state`` and ``detail``. The overall log can say
+``engine``, ``correction``, ``terms``, ``pathways``, ``state`` and ``detail``. The overall log can say
 ``PARTIAL`` even when the program exits successfully.
 
 .. list-table::
@@ -127,7 +168,7 @@ Open ``*_pseUfun_status.csv``. Read the row for **each group** and compare
 Recover missing KEGG diagrams
 --------------------------------
 
-If g:Profiler succeeded but KEGG could not supply a diagram, keep the
+If enrichment succeeded but KEGG could not supply a diagram, keep the
 output directory intact. The dialog lists the missing pathway IDs.
 Restore connectivity and select **Retry** to fetch only those diagrams.
 The saved statistics are reused and the genes are not submitted again.
@@ -146,6 +187,13 @@ Keep the same species, filenames, input order and contents.
    Rscript script/r/pseUfun.r -s hsapiens -f Guide.txt -o "$out" --resume-pathways
    cat "$out/Guide_pseUfun_status.csv"
 
+For a KEGG-only run use the original KEGG output directory and include
+the engine explicitly.
+
+.. code-block:: bash
+
+   Rscript script/r/pseUfun.r -s hsapiens -f Guide.txt -o "$kegg_out" --engine kegg --resume-pathways
+
 The retry checks input and result fingerprints in ``*_pseUfun_retry.json``,
 retains previously rendered diagrams and rebuilds the affected PDFs in
 order. The checkpoint disappears after all pending diagrams are recovered.
@@ -158,7 +206,9 @@ Connection failures
 Transient connection failures, incomplete responses and HTTP 408, 425,
 429, 500, 502, 503 or 504 can trigger up to four retries after the first
 attempt. The usual waits are 2, 5, 12 and 25 seconds. A server can request
-a longer pause. For persistent outages or long rate limits, wait until the
+a longer pause. A failed statistical request is recorded as ``FAILED``. Check access to
+``biit.cs.ut.ee`` for g:Profiler, along with the proxy, system clock and
+CA certificates. For persistent outages or long rate limits, wait until the
 service is available. Correct certificate errors without turning off HTTPS
 verification. If the statistical request failed, use a fresh
 output directory and rerun the affected set.

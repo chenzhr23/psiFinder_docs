@@ -1,4 +1,4 @@
-# psiFinder Installation and Usage Guide
+# psiFinder v1.0.0 Installation and Usage Guide
 
 This document records the complete procedure, with every command, from unpacking
 `psiFinder-latest-linux-x86_64.tar.gz` to producing a first set of results.
@@ -32,24 +32,50 @@ sudo apt-get install -y ca-certificates curl python3 bzip2 xz-utils libsm6 libic
 
 Budget additional storage for the dependency cache and environment (allow
 at least 15 GB), temporary downloads, FASTQ, BAM and results. Whole-genome
-hg38 STAR indexing also needs tens of GB of disk and RAM. Plan for at least
-40 GB of RAM and 50 GB of free disk for the index in addition to other files.
-An index and input data are separate from the installed interface.
+hg38 STAR indexing also needs additional disk space and RAM. The interface,
+Quick Start and command-line indexer use the same settings for new builds.
+They check total RAM, visible cgroup limits, available memory and free disk.
+On WSL, check the Windows drive hosting the virtual disk as well. Keep other
+memory-intensive programs closed while indexing and run one full job at a time.
 
-Before generating a new index for the full supplied hg38 FASTA, both the
-command-line indexer and Quick Start check system memory, a visible cgroup
-memory limit and free space on the destination volume. Below the planning
-budget the program reports the available resources. A severe shortfall
-(less than 28 GB of RAM or free space) stops this build before STAR starts.
-For a Quick Start resource failure, read the diagnostic in the run log
-or `snakemake/logs/star/star_index_hg38.log` inside the run directory.
-A compatible existing Quick Start index bypasses the build check. If a
-scheduler reports an inaccurate limit, PSIFINDER_STAR_PREFLIGHT=warn
-makes this check advisory. The check cannot guarantee enough memory under
-load. The resource check does not change the reference. For a new STAR
-index the GUI, script and Quick Start select genomeSAindexNbases according
-to the reference length, up to 14 (full hg38). A chr21-only reference
-uses 11. Existing indexes are not rebuilt solely for this setting.
+| Mode for the supplied hg38 FASTA | Resources and settings |
+| --- | --- |
+| Standard | Plan for 40 GB RAM and 50 GB free disk. The minimum checks are 28 GB each for total RAM, available RAM and free disk. STAR uses a dense suffix array and a 14-base prefix. |
+| Compact | Allow at least 16 GB RAM with 15 GB available, at least 19 GB available RAM and free swap combined, and 32 GB free disk. STAR uses a 12-base prefix, suffix array stride 3, up to six threads and a 12 GB generation budget. Alignment uses up to three threads and a 1.5 GB BAM sort budget. |
+
+GB here means 1,000,000,000 bytes. The STAR generation budget controls sorting,
+and **does not cap peak process memory** during splice junction insertion.
+Leave extra headroom for large samples and long reads. Compact mode indexes
+all FASTA sequences. Use an empty directory on a Linux filesystem supporting
+hard links. First STAR builds a FASTA index. A second invocation adds the
+GTF using `--sjdbInsertSave All` and `--readMapNumber 0`, without sample reads.
+The final index includes both stage logs (`psiFinder.genome.log` and
+`Log.out`). On WSL, swap may also consume space on the Windows system drive.
+For stride 3 with a 12-base prefix, both alignment entry points allow 300
+seeds per window to avoid dropping reads in repetitive regions. Other indices
+keep the previous limit of 100. The 30-locus reporting limit is unchanged.
+Sparse searching can slow mapping and affect individual alignments. Use the
+same index for all compared samples. For exact replication of a previous
+analysis, retain the original index, STAR version and mapping parameters.
+
+The default `PSIFINDER_STAR_INDEX_MODE=auto` selects compact mode when the
+detected memory limit is below 28 GB. To request a mode for a new index,
+set `export PSIFINDER_STAR_INDEX_MODE=standard` or
+`export PSIFINDER_STAR_INDEX_MODE=compact` before launching the program.
+Other FASTA sizes retain the length-based prefix up to 14 bases (11 for chr21).
+Resource failures appear in the run log or in
+`snakemake/logs/star/star_index_hg38.log`. Only if the reported limits are
+incorrect, `PSIFINDER_STAR_PREFLIGHT=warn` makes the check advisory.
+
+New builds with the exact supplied FASTA and GENCODE v32 GTF use a temporary
+annotation copy. Versioned accessions are translated to their matching UCSC
+sequence names. Annotation records for sequences absent from the FASTA cannot
+be indexed. See `psiFinder.annotation.tsv` in the index directory for direct
+matches, aliases and exclusions. The original FASTA and GTF stay unchanged.
+Only STAR indexing uses this translation. Custom annotations keep their own
+sequence names. A compatible existing Quick Start index is reused without
+changing it. To apply new settings or the additional annotations, use a fresh
+index directory or a separate fresh installation for Quick Start.
 
 Check the host first:
 
@@ -73,12 +99,29 @@ cd psiFinder-latest
 ls
 ```
 
+From the unpacked directory, check the product version before installation.
+This command also works on a server without a display.
+
+```bash
+./psiFinder --version
+```
+
+Expected output is `psiFinder v1.0.0`. After installation, run
+`psiFinder -v` on your PATH or open **Help → About** in the interface.
+**About Qt** shows the version of the Qt library. Use `./psiFinder --runtime-check`
+and `./psiFinder --display-check` to check the graphical runtime and display.
+A version query alone does not test either one.
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes. Keep the archive checksum
+with the version number when recording an analysis.
+
 Layout after unpacking:
 
 ```text
 psiFinder                    command that starts the interface (launcher script)
 psiFinder-bin                the real executable; must stay beside script/ and config/
 bin/psiFinder-launcher.sh    the launcher itself; psiFinder and AppRun are copies of it
+CHANGELOG.md                 release history and reproducibility notes
 install.sh                   installer
 build_on_host.sh             rebuild the interface locally as a last resort
 fix_runtime_compat.sh        check the runtime and repair it if the bundle is incomplete
@@ -160,7 +203,8 @@ bash script/shell/download_reference_data.sh -h                  # help
 ```
 
 With curl and Python 3.8 or later, the official downloads use up to eight
-parallel connections for hg38 and three for GENCODE. Each response is
+parallel connections for hg38. GENCODE defaults to one resumable stream to
+reduce repeated TLS handshakes. Each parallel response is
 checked against its requested byte range. Only consecutive data are
 appended to the resumable .gz.part file. Transient interruptions are
 retried up to four times per range with backoff. When ranges are unavailable
@@ -174,11 +218,15 @@ the download command. Use a lower value if the server limits requests.
 For a local mirror, set PSIFINDER_DATA_BASEURL as shown below. No settings
 are written to your shell profile.
 
-When a serial curl transfer reports a TLS handshake interruption (code 35), the script
-retries up to three times with 1, 2 and 3 second delays. If the connection
-still fails, check the network and rerun without `-f` to resume. For a
-certificate verification error, check the system clock and trusted CA
-certificates. Keep certificate verification enabled.
+For a serial curl download, the helper makes up to ten attempts after
+a connection failure or truncated response. It waits 2, 5, 10, 20, 35,
+50 and then 60 seconds between attempts, up to the limit. Each invocation
+reports its starting byte offset. If the server refuses to resume, a new
+transfer restarts separately. A complete saved gzip stream is verified
+before reuse. No reference is installed until the expected size and
+SHA-256 match. If the network remains unavailable, rerun without `-f`.
+For a certificate error, check the clock and CA certificates. Keep TLS
+verification enabled.
 
 If your site keeps a local mirror, set an environment variable instead of
 editing the script:
@@ -208,6 +256,30 @@ On a small display, open **Tools** (Alt+T) to reach commands beyond the
 visible toolbar. Tool windows use the available desktop area. If a form
 is taller or wider, use its outer scrollbars to reach the remaining inputs
 and action buttons. The description at the top can scroll independently.
+
+### Quick Start results on a minimal desktop
+
+In the three Quick Start table previews, **Ctrl+A** selects only loaded rows.
+For tables up to 16 MiB, press **Ctrl+End** to load the remaining rows or
+**Copy full table** (Alt+T) to copy the file directly. For larger files, open
+the path below the preview to work with the complete table. Scrolling still
+loads additional rows in batches.
+
+The completion window shows a selectable **Run directory**. Use **Copy path**
+(Alt+C) or select the path and press Ctrl+C. **Open folder** (Alt+O) uses
+the system folder handler. If it cannot start, paste the path into your
+file manager or use `cd "full path"` in a terminal. An optional desktop
+setup for Ubuntu is `sudo apt-get install xdg-utils pcmanfm`. Use a
+graphical session with an associated directory handler. The copy action
+also works without a file manager.
+
+When Snakemake explicitly detects output timestamps older than their
+inputs because of clock skew, Quick Start saves `quickstart.clock-1.log`,
+waits three seconds, rechecks input hashes and retries once using
+`--rerun-incomplete`. The run directory stays the same. For persistent
+clock errors check time synchronization on Windows and WSL before starting
+a new job. Read `quickstart.log` and `manifest.json` for the outcome.
+Timestamp checks remain enabled.
 
 ### 4.2 A remote server, through X11 forwarding
 
@@ -248,8 +320,8 @@ the launcher does handle by itself is finding a display that is already reachabl
 even though `DISPLAY` is unset. Before giving up it tries, in order, the Windows
 host across the WSL2 default gateway, the address from `/etc/resolv.conf`, the
 local X socket `/tmp/.X11-unix/X0`, and `127.0.0.1:0.0`. Each candidate is first
-checked for an open port 6000, then confirmed with a real connection made by the
-psiFinder executable itself, so a candidate is only used when the display truly
+checked for an open port 6000, then confirmed with a real connection through Qt
+or, if Qt times out, through xdpyinfo, so a candidate is only used when the display truly
 accepts it. This is what makes the common case work with no setup: start VcXsrv
 or Xming on Windows, run `./psiFinder` from WSL, and the window appears.
 
@@ -276,8 +348,8 @@ is disabled, still looks for a display that does work. `PSIFINDER_TRUST_DISPLAY=
 skips the check and uses `DISPLAY` as is; `PSIFINDER_NO_DISPLAY_SCAN=1` skips the
 search for other displays.
 
-The check only blocks the launch on a definite answer: nothing was listening, or
-an X server answered and refused the connection. If the check itself fails for an
+The launcher stops if every candidate is unreachable, refuses access or times
+out. A timeout is reported as unknown. If the check itself fails for an
 unrelated reason, the launcher says the result was inconclusive and starts on the
 session's `DISPLAY` anyway, on the grounds that a working forwarded display must
 never be turned away by a failed test. Should that ever go wrong on a particular
@@ -359,12 +431,24 @@ bash script/shell/0_configuration.sh --install-online
 bash script/shell/0_configuration.sh --check
 ```
 
-Both install commands retry temporary download errors up to twice, waiting
-3 seconds and then 6 seconds. Review each package plan when prompted.
-If the connection still fails, check the network and proxy, then rerun the
-same command. Conda can reuse packages it has already downloaded.
-Cancellation, certificate verification errors and transaction failures
-require your attention. The installer never accepts a plan automatically.
+Both installation commands retry temporary download errors up to twice,
+after 3 seconds and 6 seconds. Review each new package plan when prompted.
+Conda can reuse packages already downloaded. No plan is accepted automatically.
+
+During `--install-online`, psiFinder uses a temporary HTTP/1.1 preference for
+curl downloads when no user curl configuration is detected. This avoids
+HTTP/2 stream resets without changing system settings or certificate checks.
+If Bioconda reports a transient curl failure while downloading org.Hs.eg.db
+or org.Mm.eg.db and Conda confirms that rollback completed, the installer
+can offer a fresh plan within the same three-attempt limit. For example,
+a curl 92 stream reset followed by completed rollback qualifies.
+
+If all attempts fail, check your connection, proxy and mirror, then rerun
+`bash script/shell/0_configuration.sh --install-online` from the installation
+directory with Conda loaded. Keep TLS verification enabled. Cancellation,
+certificate and checksum errors, disk failures, incomplete rollback and
+other transaction errors require investigation before retrying.
+Run `bash script/shell/0_configuration.sh --check` to confirm the result.
 
 Both install commands repair an existing dedicated environment. They never
 delete an unrecognized directory. If you decline a plan or a check fails,
@@ -521,6 +605,48 @@ For a BAM-based rtsTracks plot, supply exactly one tab-separated genomic
 region per file. Use BED coordinates and put + or - in column 6. Split
 multiple regions into separate requests with different output prefixes.
 
+After an rtsTracks job ends, the progress window closes before the result
+dialog appears. Dismiss the dialog to return to the corresponding start button.
+
+#### rtsTracks coordinates
+
+BED starts are zero-based and ends are exclusive. Supply one 1-based
+relative highlight measured from the 5' end of the plotted window in the
+first two commands. For a genomic base G (1-based) in [start,end), use
+G - start on the plus strand and end - G + 1 on the minus strand. The BED
+evidence command adds 15 nt on both sides, so add 15 to this position.
+A single base always lies at position 16 in that 31 nt window. For the
+last two commands use genomic coordinates. Notice the argument order.
+
+```bash
+# 18S.bed contains chr21 8209631 8211499 18S 0 + (tab-separated).
+# site.bed contains chr21 8209663 8209664 SSU34 0 + (tab-separated).
+# Start with a writable output directory and files from the same assembly.
+bash script/shell/stoprate_plot_psiFinder.sh 18S.bed hg38.fa treat.bam input.bam results/BAM 33
+bash script/shell/stoprate_plot_bedtools.sh site.bed evidence.bed results/BED 16
+bash script/shell/stoprate_plot_abs.sh chr21 8209631 8211499 + evidence.bed results SSU 8209664
+bash script/shell/stoprate_plot_rrna.sh chr21 8209631 8211499 + known_evidence.bed SSUref results 8209664
+```
+
+All four commands refer to genomic base 8,209,664. The evidence files
+carry 39 psiFinder columns, optionally followed by a label. Use a BED6
+file only to define the interval. Choose a base with measured signal.
+
+#### Model exports and reference comparisons
+
+ROC requires both a reference-matching candidate (class 1) and a control
+candidate (class 0) after the rRNA and signal filters. A control is absent
+from the reference list. This does not prove a site is unmodified. A
+single-class input stops before plotting and reports both counts. Use a
+new prefix for every run so earlier plots cannot be mistaken for new ones.
+Reference-match logs give the actual reference name, number of chromosomes,
+matched unique stranded coordinates and reference denominator. Comparing
+chr21 rRNA candidates with the broader hg38 list cannot estimate genome-wide
+sensitivity. For SVM training and prediction, total_prediction includes
+every scored candidate. The psi_prediction export requires P(psi) >= 0.5
+and foldChange > 2. Earlier standalone SVM prediction totals already
+excluded rows at or below this effect cutoff.
+
 SVM training writes *_tuning.tsv with the cross-validation errors. On a flat
 grid the tuning plot shows individual cost/gamma combinations and the pair
 selected by tune(). A tied grid does not by itself establish predictive power.
@@ -572,6 +698,26 @@ Check the indicated log and rerun. Do not interpret a failed run as a
 negative result.
 For rtsTracks use a 39-column psiFinder evidence BED, optionally with a final
 label. A BED6 reference lacks stop counts and rates.
+
+The Position (1-based) box in the Relative position tab is editable. Its
+default of 16 is for a single-site BED input. Enter 33 for the BAM example
+above and adjust the value for other intervals.
+
+Both relative commands write four tables below the output prefix. Rows use
+positions 1 through the window length in transcript direction. The first
+base of a minus-strand window is at its higher genomic coordinate and is
+shown on the right. The dotted line and the sequence marker Y identify the
+same highlighted position when the input contains this marker. Long windows
+use numbered ticks and identify the highlighted base. BAM plots read the
+full reference interval. BED plots use observed bases and their aligned
+sequence contexts. N denotes an unknown base. Positions without an evidence
+row have zero profile values and NA in extendSeq.
+
+The pre-stop and post-stop panels show fold changes. Stop ratio uses
+treatStopRatio and ctrlStopRatio (columns 31 and 32). Stop RPM uses
+treatStopRPM and ctrlStopRPM (columns 15 and 20). The optional 40th label
+does not enter these calculations. The extended BED and intersection files
+use the output prefix so the original evidence files remain untouched.
 
 ## 6. Troubleshooting
 
@@ -702,15 +848,25 @@ SVG viewer, under its Renderer menu. The viewer opens with the Native renderer,
 which needs no OpenGL, and on a host without working GLX the OpenGL entry was
 never usable in the first place.
 
-On a slow host the launcher retries a timed-out display check once, with
-a 25-second limit after the first 12 seconds. A second timeout leaves display
-availability unknown. Retry ./psiFinder --display-check when the host responds.
+The launcher allows 12 seconds for Qt to connect. On timeout it tries
+`xdpyinfo` (if installed) for up to 8 seconds using the same display and
+X authority. A successful X11 reply with at least one screen lets the
+application start. `--display-check` identifies the successful check.
+This verifies the X connection only. If that check is unavailable or
+fails, Qt gets one more attempt with a 60-second limit. If both Qt attempts
+time out without a confirmed X connection, the result is unknown and
+the launcher exits with status 1. Retry when the host responds, or use
+`PSIFINDER_DISPLAY_TIMEOUT=90 ./psiFinder --display-check` and then
+`PSIFINDER_DISPLAY_TIMEOUT=90 ./psiFinder`. This optional setting accepts
+1 to 300 whole seconds per attempt. An explicit access refusal still
+requires a valid X login.
+
 On small screens the main window can be resized. Scroll the tab strip or
 the active form if its content exceeds the available area.
 
 ### 6.5 The reference data download was interrupted
 
-Re-run the command below. For truncated HTTP responses, curl automatically retries up to three times using the saved byte offset. The downloader checks finished files and resumes
+Re-run the command below. A serial download retries transient errors using the saved byte offset (section 3). The downloader checks finished files and resumes
 partial .gz.part downloads where supported. Use -f to discard partial downloads
 and fetch fresh copies. Use one downloader at a time (flock from util-linux).
 
@@ -802,6 +958,12 @@ keep their saved thresholds. Quick Start files without analysis_mode use
 historical behavior.
 
 ### Transcript selection in MetaGene and CodonPre
+
+Both modes now check transcript length and the six segment endpoints
+as positive integers. A gene symbol beginning with NA, such as NASP,
+is retained when the intervals are complete. Regenerate previous distance
+and codon tables to include these sites. This correction can change older
+Paper reproduction results without changing the transcript selection rule.
 
 MetaGene and CodonPre select whole transcripts that overlap the stranded
 sites in recommended mode. They retain distant exons and coding intervals
@@ -921,7 +1083,33 @@ storage health, then rerun. If the error mentions a recovery directory,
 check the previous files there before deleting it. Wait for completion before
 opening results. Each file is replaced individually.
 
-### Motif plot messages
+### Motif counts and plots
+
+The score lnP is the natural logarithm of the scanner P value. More
+negative values indicate smaller P values. It replaces the confusing
+labels negLg(pval), negLg_pval and Negative log(p-value). The original
+thresholds and test calculations are unchanged.
+
+- testTargetCount / testTargetTotal and testBackgroundCount /
+  testBackgroundTotal are the original scanner test counts. They replace
+  distTargetMotifNum / targetMotifNum and distBackgroundMotifNum /
+  backgroundMotifNum in position-specific output. testPercentage and
+  testFoldChange refer to this test. A scanner count is an aggregate, so
+  there may be no list of individual IDs that adds up to that number.
+- observedTargetIDs is the number of distinct matching sequence IDs for
+  each motif, direction and distance. Sum inObservedCount in its detail
+  rows to reproduce it. A repeated sequence ID counts once per distance.
+  The separate all-position scan provides positionsInAllHits and
+  multiPositionIDs. NA means that search did not provide full coverage.
+- The workbook marks one row per distinct annotated extendSeq with
+  inPlotCount=1. These rows define annotatedSequences, the gene biotype
+  pie chart and the input to the mRNA subset. Figures report this count,
+  the matched ID count and the scanner fraction separately. When a word
+  occurs more than once, the reported offset determines the modified base.
+
+For example, 274 IDs can match one position even when the scanner reports
+a test count of 255/274. Use the scanner fraction to interpret lnP and
+the flagged details to reproduce descriptive counts.
 
 The motif tables retain results that do not qualify for a plot. A motif
 must cover position 11 of the 21-base sequence, have a U frequency above
@@ -954,7 +1142,23 @@ prefix replaces the previous results, including removing obsolete plots.
 
 ## Online pseUfun
 
-Choose a fresh output directory for each job. Enter a unique name for each
+Choose a fresh, writable Linux directory for each job. Use a filesystem
+that supports hard links. Do not mix batches, species or engines in one
+directory. For command-line jobs put the input files in that directory.
+In the GUI use a new folder without existing input files of the same names.
+The GUI stages all pasted sets with a final newline, saves them with the
+results and writes a configuration only after a successful or partial run.
+When importing a configuration, all referenced sets must be readable and
+nonempty. A load error leaves the current form unchanged.
+
+The directory is locked during analysis. If another run is active, wait for
+it to finish. If an interrupted job left a lock, choose a new directory
+for a new job. For a verified partial run use the recovery command below
+with the original inputs and engine. Never resubmit a different batch there.
+When an analysis fails, check **Show Details** and the status table, if
+present, before starting a new run.
+
+Enter a unique name for each
 gene set and one identifier per line, without a header. For example, select
 `hsapiens` and paste the following illustrative values if you want pathway
 diagrams in addition to enrichment statistics.
@@ -970,7 +1174,7 @@ RPL9    0.53
 RPL10  -0.55
 ```
 
-pseUfun submits the set name, species and unique identifiers to g:Profiler
+By default, pseUfun submits the set name, species and unique identifiers to g:Profiler
 over HTTPS. It uses the annotated background, g:SCS correction and a 0.05
 threshold. Numeric values stay local and affect only KEGG coloring. One
 column produces enrichment tables and plots without pathway coloring.
@@ -992,6 +1196,48 @@ interpreting diagrams. Each `*_pathview.pdf` contains the successfully
 rendered diagrams only. Multi-set jobs also have a combined report in input
 order. No pathway PDF is produced when no pathway can be rendered.
 
+### Choosing the online enrichment method
+
+Leave **KEGG only** unchecked for g:Profiler (g:SCS). If you cannot
+connect to `biit.cs.ut.ee`, check the proxy, system time and CA trust.
+A failed statistical request is recorded as FAILED. Retry it in an empty
+directory. A network error does not mean there are no significant terms.
+
+Choose **KEGG only (online, BH)** (Alt+K) to run a separate pathway
+over-representation test. This mode uses the current KEGG REST API and
+requires the online dependencies from section 5. It requests the species
+catalog and gene-to-pathway links, then calculates enrichment locally.
+The requests contain species or pathway identifiers only. Set names,
+gene lists and values stay on your computer. To run it in a terminal
+from the installation directory, place Guide.txt in an empty output
+directory and use the following commands.
+
+```bash
+out="$HOME/psiFinder-KEGG"
+mkdir -p "$out"
+cp "$HOME/Downloads/Guide.txt" "$out/"
+Rscript script/r/pseUfun.r -s hsapiens -f Guide.txt -o "$out" --engine kegg
+cat "$out/Guide_pseUfun_status.csv"
+```
+
+The background consists of unique genes linked to at least one KEGG
+pathway in the selected species. Exact, unique Entrez mappings within that
+background enter the test. Check `*_KEGG_ORA_ids.csv` for exclusions.
+The one-sided hypergeometric upper tail is adjusted by Benjamini–Hochberg
+across all linked pathways for each set, including pathways with zero hits.
+The threshold is adjusted P ≤ 0.05. The column `raw_p` holds unadjusted
+probabilities and `p_value` holds BH-adjusted values. For each set,
+`*_KEGG_ORA_all.csv` includes all tested pathways, `*_KEGG_ORA.csv` contains
+significant results and `*_KEGG_ORA_sources.csv` records URLs, timestamps,
+versions and source hashes. Up to ten significant pathways are considered
+for quantitative diagrams. One-column input skips coloring.
+
+Read `engine` and `correction` in the status file. Each method uses its
+own background and correction. KEGG-only analysis has no GO or Reactome
+results. Use separate directories. The application never switches methods
+automatically. For diagram recovery, include the same `--engine kegg` flag
+if it was used for the original job.
+
 ### Recovering missing KEGG diagrams
 
 Temporary transport errors, HTTP 408, 425, 429, 500, 502, 503 and 504,
@@ -999,6 +1245,24 @@ and incomplete responses are retried up to four times after the first
 attempt. The usual delays are 2, 5, 12 and 25 seconds. A server may ask
 for a longer pause. For long rate limits or certificate verification errors,
 resolve the connection issue before retrying. Keep HTTPS verification enabled.
+
+If the default request reports TLS EOF, check access to the actual API
+from the same Linux shell as psiFinder. This public example submits three
+human gene symbols and prints the HTTP status and certificate verification
+result. A successful request should return HTTP 200 and verification code 0.
+
+```bash
+curl --silent --show-error --fail --max-time 60 -o /dev/null \
+    -w 'HTTP %{http_code} TLS verify %{ssl_verify_result}\n' \
+    -H 'Content-Type: application/json' \
+    --data '{"organism":"hsapiens","query":["RPL3","RPL4","RPL5"]}' \
+    https://biit.cs.ut.ee/gprofiler/api/gost/profile/
+```
+
+When the handshake fails, check the network, proxy routing and CA trust
+inside WSL. A browser on the host can use a different route. Retry in a new
+directory after connectivity returns. A completed KEGG-only run does not
+validate the g:Profiler connection.
 
 An OK status means every requested output was produced. NO_RESULTS means
 there were no significant terms. A PARTIAL result requires checking the

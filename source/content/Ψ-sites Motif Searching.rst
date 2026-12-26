@@ -78,6 +78,27 @@ sampler calls, HOMER options and SHA-256 digests of ``target.fa`` and
 A different background can change the motifs and the number of plots.
 Earlier releases may have sampled a different background.
 
+.. _motif-counts:
+
+Read the motif counts
+-------------------------
+
+``lnP`` is the natural logarithm of the scanner P value. A more negative
+value means a smaller P value. Three counts answer different questions.
+
+* **Scanner test.** Compare ``testTargetCount / testTargetTotal`` with
+  ``testBackgroundCount / testBackgroundTotal``. Use these fractions
+  with ``testPercentage``, ``testFoldChange`` and ``lnP``.
+* **Observed IDs.** Sum ``inObservedCount`` for a motif, direction and
+  distance to recover ``observedTargetIDs``. A repeated ID counts once
+  at that distance. This count can differ from the scanner numerator.
+* **Plotted sequences.** Rows with ``inPlotCount=1`` count distinct
+  annotated ``extendSeq`` values. Their total is ``annotatedSequences``,
+  used for the biotype plot and for selecting the mRNA subset.
+
+The all-position scan reports ``positionsInAllHits`` and
+``multiPositionIDs``. Missing coverage is marked ``NA``.
+
 Why is a logo missing?
 -------------------------
 

@@ -84,6 +84,13 @@ Get All and ROC
 ------------------
 
 **Get All** produces an overall evidence table and a filtered subset.
+ROC requires both reference-matching and control candidates after
+filtering. With only one class, the program reports the two counts and
+stops before plotting. A control has no match in the selected reference.
+It can still contain a modification. Record the reference denominator
+and the matched, unique stranded coordinates. A chr21 comparison against
+a genome-wide list cannot measure genome-wide sensitivity.
+
 **Plot ROC** evaluates thresholds against reference labels and writes
 ``*_ROC_psi_prediction.bed``. The ROC rule uses the metric with the best
 F1 score. Evaluate the reference set and the selected cutoff before
@@ -135,7 +142,10 @@ flat grid if a valid model exists. A tie gives no evidence that one pair
 performs better. Review the evaluation plots before using the model.
 
 Prediction writes ``*_svm_total_prediction.bed`` for all scored sites and
-``*_svm_psi_prediction.bed`` for positive calls. If the second file is
+``*_svm_psi_prediction.bed`` for calls meeting both ``P(psi) >= 0.5``
+and ``foldChange > 2``. Older standalone predictions filtered the total
+file by fold change as well. Compare the same export across runs.
+If the second file is
 empty, :ref:`check the annotation status <empty-annotation>`.
 
 .. image:: /images/SVM.png
